@@ -30,6 +30,10 @@
             <dd>{{ (versionTime(p.latest_matched_snapshot_at, p.matching_versions, data.generated_at) | date: 'medium') ?? ('Unknown' | translate) }}</dd>
           }
           <dt>{{ 'Replication' | translate }}</dt><dd>{{ evidenceLabel(p.replication_status) | translate }}</dd>
+          @if (!data.stale && p.replication_status === 'failed') {
+            <dt>{{ 'Failed replication task IDs' | translate }}</dt>
+            <dd>{{ failedTaskIds(p.failed_replication_task_ids) ?? ('Unknown' | translate) }}</dd>
+          }
           <dt>{{ 'Restore verification' | translate }}</dt><dd>{{ restoreLabel(p, data.generated_at) | translate }}</dd>
           @if (p.last_verified_at && p.last_verified_at <= data.generated_at) {
             <dt>{{ 'Last recovery drill' | translate }}</dt><dd>{{ p.last_verified_at * 1000 | date: 'medium' }}</dd>

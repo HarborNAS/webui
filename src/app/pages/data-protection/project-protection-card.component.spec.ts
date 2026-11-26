@@ -104,6 +104,39 @@ describe('ProjectProtectionCardComponent', () => {
     }
   });
 
+  it('associates failed native replication IDs with their own project', () => {
+    const page = create();
+    const projects = [
+      { ...report.projects[0], failed_replication_task_ids: [42, 79] },
+      { ...report.projects[0], project: 'Studio B', replication_status: 'running', failed_replication_task_ids: [83] },
+    ];
+    page.inject(HttpTestingController).expectOne(url).flush({ ...report, stale: false, projects });
+    page.detectChanges();
+    const headings = page.queryAll('h4');
+    expect(headings[0].nextElementSibling?.textContent).toContain('42, 79');
+    expect(headings[1].nextElementSibling?.textContent).not.toContain('Failed replication task IDs');
+  });
+
+  it.each([undefined, [], [42, '79'], [0], [-1], [1.5], [Number.MAX_SAFE_INTEGER + 1]].map((ids) => ({ ids })))(
+    'shows unknown task IDs for an incomplete or invalid list $ids', ({ ids }) => {
+      const page = create();
+      const project = { ...report.projects[0], failed_replication_task_ids: ids };
+      page.inject(HttpTestingController).expectOne(url).flush({ ...report, stale: false, projects: [project] });
+      page.detectChanges();
+      const term = page.queryAll('dt').find((el) => el.textContent?.trim() === 'Failed replication task IDs');
+      expect(term?.nextElementSibling?.textContent?.trim()).toBe('Unknown');
+    },
+  );
+
+  it('withholds current task IDs when the report is stale', () => {
+    const page = create();
+    const project = { ...report.projects[0], failed_replication_task_ids: [42] };
+    page.inject(HttpTestingController).expectOne(url).flush({ ...report, stale: true, projects: [project] });
+    page.detectChanges();
+    expect(page.element.textContent).toContain('Stale report');
+    expect(page.element.textContent).not.toContain('Failed replication task IDs');
+  });
+
   it('ignores malformed and unsupported reports', () => {
     const page = create();
     page.inject(HttpTestingController).expectOne(url).flush({ ...report, projects: [{ project: 'incomplete' }] });

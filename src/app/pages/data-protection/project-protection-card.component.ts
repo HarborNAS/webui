@@ -20,6 +20,7 @@ interface ProjectProtection {
   matching_versions: number | null;
   latest_matched_snapshot_at?: number | null;
   replication_status: string;
+  failed_replication_task_ids?: unknown;
   restore_verification: string;
   last_verified_at?: number | null;
 }
@@ -87,6 +88,14 @@ export class ProjectProtectionCardComponent {
 
   protected evidenceLabel(value: string): string {
     return evidenceLabels.get(value) ?? 'Unknown';
+  }
+
+  protected failedTaskIds(ids: unknown): string | null {
+    if (!Array.isArray(ids) || !ids.length
+        || !ids.every((id: unknown) => typeof id === 'number' && Number.isSafeInteger(id) && id > 0)) {
+      return null;
+    }
+    return [...new Set(ids)].join(', ');
   }
 
   protected versionTime(epoch: number | null | undefined, count: number | null, observedAt: number): number | null {
