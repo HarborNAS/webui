@@ -14,9 +14,11 @@ interface ProjectProtection {
   project: string;
   source_pool: string;
   snapshot_count: number | null;
+  latest_snapshot_at?: number | null;
   replica_pool: string | null;
   replica_snapshot_count: number | null;
   matching_versions: number | null;
+  latest_matched_snapshot_at?: number | null;
   replication_status: string;
   restore_verification: string;
   last_verified_at?: number | null;
@@ -46,6 +48,8 @@ function isReport(value: unknown): value is ProtectionReport {
     && value.projects.every((p: unknown) => isRecord(p) && typeof p.project === 'string'
       && typeof p.source_pool === 'string' && (p.replica_pool === null || typeof p.replica_pool === 'string')
       && isCount(p.snapshot_count) && isCount(p.replica_snapshot_count) && isCount(p.matching_versions)
+      && (p.latest_snapshot_at === undefined || isCount(p.latest_snapshot_at))
+      && (p.latest_matched_snapshot_at === undefined || isCount(p.latest_matched_snapshot_at))
       && (p.last_verified_at === undefined || isCount(p.last_verified_at))
       && typeof p.replication_status === 'string' && typeof p.restore_verification === 'string');
 }
@@ -83,6 +87,10 @@ export class ProjectProtectionCardComponent {
 
   protected evidenceLabel(value: string): string {
     return evidenceLabels.get(value) ?? 'Unknown';
+  }
+
+  protected versionTime(epoch: number | null | undefined, count: number | null, observedAt: number): number | null {
+    return count && epoch && epoch <= observedAt ? epoch * 1000 : null;
   }
 
   protected restoreLabel(project: ProjectProtection, observedAt: number): string {

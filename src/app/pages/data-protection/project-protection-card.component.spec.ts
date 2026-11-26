@@ -75,6 +75,35 @@ describe('ProjectProtectionCardComponent', () => {
     expect(page.element.textContent).not.toContain('Last recovery drill');
   });
 
+  it('shows the creation times of the latest source and shared versions independently of replication completion', () => {
+    const page = create();
+    const project = {
+      ...report.projects[0], matching_versions: 1,
+      latest_snapshot_at: 1795679999, latest_matched_snapshot_at: 1795593600,
+    };
+    page.inject(HttpTestingController).expectOne(url).flush({ ...report, projects: [project] });
+    page.detectChanges();
+    const labels = page.queryAll('dt');
+    for (const label of ['Latest source snapshot created', 'Latest version present on both pools (creation time)']) {
+      const shown = labels.find((element) => element.textContent?.trim() === label)?.nextElementSibling?.textContent;
+      expect(shown).toContain('2026');
+    }
+    expect(page.element.textContent).not.toContain('Last replication finished');
+  });
+
+  it('does not display a missing or future version time as a usable snapshot timestamp', () => {
+    const page = create();
+    const project = {
+      ...report.projects[0], latest_snapshot_at: null, latest_matched_snapshot_at: report.generated_at + 1,
+    };
+    page.inject(HttpTestingController).expectOne(url).flush({ ...report, projects: [project] });
+    page.detectChanges();
+    const labels = page.queryAll('dt');
+    for (const label of ['Latest source snapshot created', 'Latest version present on both pools (creation time)']) {
+      expect(labels.find((e) => e.textContent?.trim() === label)?.nextElementSibling?.textContent?.trim()).toBe('Unknown');
+    }
+  });
+
   it('ignores malformed and unsupported reports', () => {
     const page = create();
     page.inject(HttpTestingController).expectOne(url).flush({ ...report, projects: [{ project: 'incomplete' }] });

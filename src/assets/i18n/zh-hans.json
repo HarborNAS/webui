@@ -6,6 +6,8 @@
   "Stale report": "报告已过期",
   "Source pool status": "源存储池状态",
   "Source snapshots": "源快照数",
+  "Latest source snapshot created": "最近一次源快照的创建时间",
+  "Latest version present on both pools (creation time)": "两池共有的最新版本的创建时间",
   "Replica pool status": "副本池状态",
   "Replica snapshots": "副本快照数",
   "Matching snapshot versions": "两池一致的快照版本数",

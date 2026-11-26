@@ -20,10 +20,14 @@
         <dl>
           <dt>{{ 'Source pool status' | translate }}</dt><dd>{{ p.source_pool }}</dd>
           <dt>{{ 'Source snapshots' | translate }}</dt><dd>{{ p.snapshot_count ?? ('Unknown' | translate) }}</dd>
+          <dt>{{ 'Latest source snapshot created' | translate }}</dt>
+          <dd>{{ (versionTime(p.latest_snapshot_at, p.snapshot_count, data.generated_at) | date: 'medium') ?? ('Unknown' | translate) }}</dd>
           <dt>{{ 'Replica pool status' | translate }}</dt><dd>{{ p.replica_pool ?? ('No replica configured' | translate) }}</dd>
           @if (p.replica_pool !== null) {
             <dt>{{ 'Replica snapshots' | translate }}</dt><dd>{{ p.replica_snapshot_count ?? ('Unknown' | translate) }}</dd>
             <dt>{{ 'Matching snapshot versions' | translate }}</dt><dd>{{ p.matching_versions ?? ('Unknown' | translate) }}</dd>
+            <dt>{{ 'Latest version present on both pools (creation time)' | translate }}</dt>
+            <dd>{{ (versionTime(p.latest_matched_snapshot_at, p.matching_versions, data.generated_at) | date: 'medium') ?? ('Unknown' | translate) }}</dd>
           }
           <dt>{{ 'Replication' | translate }}</dt><dd>{{ evidenceLabel(p.replication_status) | translate }}</dd>
           <dt>{{ 'Restore verification' | translate }}</dt><dd>{{ restoreLabel(p, data.generated_at) | translate }}</dd>

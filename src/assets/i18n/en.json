@@ -6,6 +6,8 @@
   "Stale report": "Stale report",
   "Source pool status": "Source pool status",
   "Source snapshots": "Source snapshots",
+  "Latest source snapshot created": "Latest source snapshot created",
+  "Latest version present on both pools (creation time)": "Latest version present on both pools (creation time)",
   "Replica pool status": "Replica pool status",
   "Replica snapshots": "Replica snapshots",
   "Matching snapshot versions": "Matching snapshot versions",
