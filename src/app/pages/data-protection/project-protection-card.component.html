@@ -1,10 +1,19 @@
-@if (report(); as data) {
+@let data = report();
+@if (data === 'unavailable') {
+  <mat-card>
+    <mat-card-header><h3>{{ 'Project protection' | translate }}</h3></mat-card-header>
+    <mat-card-content><p role="status">{{ 'The protection report is unavailable.' | translate }}</p></mat-card-content>
+    <mat-card-actions>
+      <button mat-button type="button" (click)="refresh.next()">{{ 'Retry' | translate }}</button>
+    </mat-card-actions>
+  </mat-card>
+} @else if (data) {
   <mat-card>
     <mat-card-header><h3>{{ 'Project protection' | translate }}</h3></mat-card-header>
     <mat-card-content>
       <p>{{ 'Generated' | translate }}: {{ data.generated_at * 1000 | date: 'medium' }}</p>
       @if (data.stale) {
-        <p role="status"><strong>{{ 'Stale report' | translate }}</strong></p>
+        <p role="status"><strong>{{ 'Stale report' | translate }}</strong> · {{ 'Values show the last observation.' | translate }}</p>
       }
       @for (p of data.projects; track p.project) {
         <h4>{{ p.project }}</h4>
@@ -17,8 +26,8 @@
             <dt>{{ 'Matching snapshot versions' | translate }}</dt><dd>{{ p.matching_versions ?? ('Unknown' | translate) }}</dd>
           }
           <dt>{{ 'Replication' | translate }}</dt><dd>{{ evidenceLabel(p.replication_status) | translate }}</dd>
-          <dt>{{ 'Restore verification' | translate }}</dt><dd>{{ evidenceLabel(p.restore_verification) | translate }}</dd>
-          @if (p.last_verified_at) {
+          <dt>{{ 'Restore verification' | translate }}</dt><dd>{{ restoreLabel(p, data.generated_at) | translate }}</dd>
+          @if (p.last_verified_at && p.last_verified_at <= data.generated_at) {
             <dt>{{ 'Last recovery drill' | translate }}</dt><dd>{{ p.last_verified_at * 1000 | date: 'medium' }}</dd>
           }
         </dl>

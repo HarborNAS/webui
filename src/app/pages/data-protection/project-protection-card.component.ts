@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
 import { TranslateModule } from '@ngx-translate/core';
-import { catchError, map, of } from 'rxjs';
+import { catchError, exhaustMap, map, of, startWith, Subject } from 'rxjs';
 import {
   harborAssistantBeaconApiUrl, harborAssistantGateRequiresUserToken,
 } from 'app/pages/harbor-assistant/services/harbor-assistant-api-prefix';
@@ -64,20 +65,31 @@ const evidenceLabels = new Map<string, string>([
   selector: 'ix-project-protection-card',
   templateUrl: './project-protection-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, TranslateModule, DatePipe],
+  imports: [MatCardModule, MatButtonModule, TranslateModule, DatePipe],
   styles: [':host { display: contents; } dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; }'],
 })
 export class ProjectProtectionCardComponent {
   private readonly http = inject(HttpClient);
+  protected readonly refresh = new Subject<void>();
 
-  protected readonly report = toSignal(harborAssistantGateRequiresUserToken()
-    ? this.http.get<unknown>(harborAssistantBeaconApiUrl('/product-jobs/protection-status')).pipe(
+  protected readonly report = toSignal(harborAssistantGateRequiresUserToken() ? this.refresh.pipe(
+    startWith(undefined),
+    exhaustMap(() => this.http.get<unknown>(harborAssistantBeaconApiUrl('/product-jobs/protection-status')).pipe(
       map((response) => isReport(response) ? response : null),
-      catchError(() => of(null)),
-    )
-    : of(null));
+      catchError((err: unknown) => of(err instanceof HttpErrorResponse && err.status === 503
+        ? 'unavailable' as const : null)),
+    )),
+  ) : of(null));
 
   protected evidenceLabel(value: string): string {
     return evidenceLabels.get(value) ?? 'Unknown';
+  }
+
+  protected restoreLabel(project: ProjectProtection, observedAt: number): string {
+    if (project.restore_verification.endsWith('_drill_verified')
+        && (!project.last_verified_at || project.last_verified_at > observedAt)) {
+      return 'Unknown';
+    }
+    return this.evidenceLabel(project.restore_verification);
   }
 }

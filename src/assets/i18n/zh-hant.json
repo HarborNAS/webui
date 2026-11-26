@@ -1,6 +1,8 @@
 {
   "0": "0",
   "Project protection": "專案資料保護",
+  "The protection report is unavailable.": "目前無法讀取專案保護報告。",
+  "Values show the last observation.": "下列狀態來自上一次擷取。",
   "Stale report": "報告已過期",
   "Source pool status": "來源儲存池狀態",
   "Source snapshots": "來源快照數",
