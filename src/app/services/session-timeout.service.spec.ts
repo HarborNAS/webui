@@ -79,7 +79,7 @@ describe('SessionTimeoutService', () => {
     expect(tokenLastUsedService.updateTokenLifetime).toHaveBeenCalledWith(300);
   }));
 
-  it('only updates token lifetime when value changes', fakeAsync(() => {
+  it('does not touch the stored token lifetime on user activity alone', fakeAsync(() => {
     const tokenLastUsedService = spectator.inject(TokenLastUsedService);
     const window = spectator.inject<Window>(WINDOW);
     const resumeHandler = (window.addEventListener as jest.Mock).mock.calls.find(
@@ -97,8 +97,25 @@ describe('SessionTimeoutService', () => {
       tick(0);
     }
 
-    // Should still be 1 because lifetime hasn't changed
+    // Still 1 — only a preferences emission writes the lifetime.
     expect(tokenLastUsedService.updateTokenLifetime).toHaveBeenCalledTimes(1);
+  }));
+
+  it('rewrites the stored token lifetime on every start, even when the preference is unchanged', fakeAsync(() => {
+    const tokenLastUsedService = spectator.inject(TokenLastUsedService);
+
+    spectator.service.start();
+    tick(0);
+    expect(tokenLastUsedService.updateTokenLifetime).toHaveBeenCalledWith(300);
+
+    spectator.service.stop();
+    jest.mocked(tokenLastUsedService.updateTokenLifetime).mockClear();
+
+    spectator.service.start();
+    tick(0);
+
+    expect(tokenLastUsedService.updateTokenLifetime).toHaveBeenCalledWith(300);
+    spectator.service.stop();
   }));
 
   it('pauses session timeout', fakeAsync(() => {

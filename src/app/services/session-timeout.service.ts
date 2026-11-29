@@ -133,14 +133,19 @@ export class SessionTimeoutService {
       )
       .subscribe((preferences) => {
         const lifetime = preferences.lifetime || this.defaultLifetime;
-        if (this.currentLifetime !== lifetime) {
-          const shouldResetTimeout = this.currentLifetime !== null;
-          this.currentLifetime = lifetime;
-          this.tokenLastUsedService.updateTokenLifetime(lifetime);
-          if (shouldResetTimeout) {
-            this.resume();
-          }
+
+        // Signing out clears the stored lifetime, but this singleton retains
+        // currentLifetime. Re-assert the configured value on every start.
+        this.tokenLastUsedService.updateTokenLifetime(lifetime);
+        if (this.currentLifetime === lifetime) {
+          return;
         }
+
+        // Preferences can arrive after start() armed the default five-minute
+        // timer. Re-arm it whenever the configured lifetime changes.
+        this.currentLifetime = lifetime;
+        this.pause();
+        this.resume();
       });
   }
 
