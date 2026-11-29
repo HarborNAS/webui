@@ -96,6 +96,21 @@ describe('SchedulerPreviewColumnComponent', () => {
     expect(monthName).toBe('MAR 2022');
   });
 
+  it('marks the whole month when the system timezone has not reached the browser month yet', async () => {
+    jest.setSystemTime(new Date('2026-09-01 05:00:00'));
+    spectator = createComponent({
+      props: {
+        crontab: '0 4 * * *',
+        timezone: 'America/Los_Angeles',
+      },
+    });
+    loader = TestbedHarnessEnvironment.loader(spectator.fixture);
+
+    const calendar = await loader.getHarness(MatCalendarHarness);
+    expect(await calendar.getCurrentViewLabel()).toBe('SEP 2026');
+    expect(await getHighlightedCalendarDays()).toHaveLength(30);
+  });
+
   it('updates SchedulerDateExamplesComponent when next month is selected', async () => {
     const calendar = await loader.getHarness(MatCalendarHarness);
     await calendar.next();

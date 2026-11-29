@@ -7,8 +7,7 @@ import { MatDialogClose } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
 import { TnIconButtonComponent } from '@truenas/ui-components';
 import {
-  getDate, isBefore,
-  startOfMonth, differenceInCalendarMonths,
+  endOfMonth, getDate, isAfter, isBefore, startOfMonth,
 } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import { CronSchedulePreview } from 'app/modules/scheduler/classes/cron-schedule-preview/cron-schedule-preview';
@@ -50,15 +49,18 @@ export class SchedulerPreviewColumnComponent implements OnChanges, OnInit {
   readonly calendar: Signal<MatCalendar<Date>> = viewChild.required('calendar', { read: MatCalendar });
 
   get startDate(): Date {
-    if (!this.calendar().activeDate || differenceInCalendarMonths(this.calendar().activeDate, new Date()) < 1) {
-      return toZonedTime(new Date(), this.timezone());
+    const activeDate = this.calendar().activeDate;
+    const zonedNow = toZonedTime(new Date(), this.timezone());
+    if (isBefore(zonedNow, startOfMonth(activeDate))) {
+      return startOfMonth(activeDate);
     }
 
-    return startOfMonth(this.calendar().activeDate);
+    return zonedNow;
   }
 
   get isPastMonth(): boolean {
-    return isBefore(this.calendar().activeDate, startOfMonth(new Date()));
+    const zonedNow = toZonedTime(new Date(), this.timezone());
+    return isAfter(zonedNow, endOfMonth(this.calendar().activeDate));
   }
 
   ngOnChanges(): void {
