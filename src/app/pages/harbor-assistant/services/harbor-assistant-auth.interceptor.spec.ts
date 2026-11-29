@@ -39,9 +39,13 @@ describe('harborAssistantAuthInterceptor', () => {
     await expect(result).resolves.toEqual({ conversation_id: 'demo-1' });
   });
 
-  it('authenticates the Nexus compatibility prefix with the same one-time user token', async () => {
-    const result = firstValueFrom(http.get('/api/beacon/state'));
-    const request = httpMock.expectOne('/api/beacon/state');
+  it.each([
+    '/api/beacon/state',
+    '/api/beacon/product-jobs/protection-status',
+    '/api/harbor-beacon/product-jobs/protection-status',
+  ])('authenticates %s with a one-time user token', async (url) => {
+    const result = firstValueFrom(http.get(url));
+    const request = httpMock.expectOne(url);
     expect(request.request.headers.get('Authorization')).toBe('Bearer user-single-use-token');
     expect(request.request.headers.get('X-HarborOS-Auth-Token')).toBe('user-single-use-token');
     expect(call).toHaveBeenCalledTimes(1);

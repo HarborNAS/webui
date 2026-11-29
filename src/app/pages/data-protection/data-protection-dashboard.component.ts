@@ -12,6 +12,7 @@ import { PageContentComponent } from 'app/modules/page-content/page-content.comp
 import { PageHeaderComponent } from 'app/modules/page-header/page-title-header/page-header.component';
 import { ApiService } from 'app/modules/websocket/api.service';
 import { dataProtectionDashboardElements } from 'app/pages/data-protection/data-protection-dashboard.elements';
+import { ProjectProtectionCardComponent } from 'app/pages/data-protection/project-protection-card.component';
 import { CloudBackupCardComponent } from './cloud-backup/cloud-backup-card/cloud-backup-card.component';
 import { CloudSyncTaskCardComponent } from './cloudsync/cloudsync-task-card/cloudsync-task-card.component';
 import { ReplicationTaskCardComponent } from './replication/replication-task-card/replication-task-card.component';
@@ -29,6 +30,7 @@ import { SnapshotTaskCardComponent } from './snapshot-task/snapshot-task-card/sn
     SnapshotTaskCardComponent,
     RsyncTaskCardComponent,
     ReplicationTaskCardComponent,
+    ProjectProtectionCardComponent,
     EmptyComponent,
     TranslateModule,
     PageHeaderComponent,
