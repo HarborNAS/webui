@@ -16,6 +16,11 @@ export const adminRoutes: Routes = [
     canActivateChild: [BlockingActionGuardService],
     children: [
       {
+        path: 'desktop',
+        loadComponent: () => import('app/pages/desktop/desktop.component').then((module) => module.DesktopComponent),
+        data: { title: T('Desktop'), breadcrumb: T('Desktop') },
+      },
+      {
         path: 'dashboard',
         loadComponent: () => import('app/pages/dashboard/components/dashboard/dashboard.component').then((module) => module.DashboardComponent),
         data: { title: T('Dashboard'), breadcrumb: T('Dashboard') },
@@ -51,6 +56,11 @@ export const adminRoutes: Routes = [
         data: { title: T('Applications'), breadcrumb: T('Applications') },
       },
       {
+        path: 'harbor-assistant',
+        loadChildren: () => import('app/pages/harbor-assistant/harbor-assistant.routes').then((module) => module.harborAssistantRoutes),
+        data: { title: T('Harbor Assistant'), breadcrumb: T('Harbor Assistant') },
+      },
+      {
         path: 'sharing',
         loadChildren: () => import('./pages/sharing/sharing.routes').then((module) => module.sharingRoutes),
         data: { title: T('Shares'), breadcrumb: T('Shares') },
@@ -59,6 +69,11 @@ export const adminRoutes: Routes = [
         path: 'datasets',
         loadChildren: () => import('./pages/datasets/datasets.routes').then((module) => module.datasetRoutes),
         data: { title: T('Datasets'), breadcrumb: T('Datasets') },
+      },
+      {
+        path: 'file-manager',
+        loadChildren: () => import('./pages/file-manager/file-manager.routes').then((module) => module.fileManagerRoutes),
+        data: { title: T('File Manager'), breadcrumb: T('File Manager') },
       },
       {
         path: 'storage',
@@ -108,6 +123,12 @@ export const adminRoutes: Routes = [
       {
         path: 'containers',
         loadChildren: () => import('app/pages/containers/containers.routes').then((module) => module.containersRoutes),
+      },
+      {
+        path: 'featured-photos/admin',
+        loadComponent: () => import('app/pages/featured-photos/featured-photos-admin.component')
+          .then((m) => m.FeaturedPhotosAdminComponent),
+        data: { title: T('Featured Photos'), breadcrumb: T('Featured Photos') },
       },
     ],
   },

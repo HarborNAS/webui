@@ -8,9 +8,11 @@ import { UiSearchDirective } from 'app/directives/ui-search.directive';
 import { Role } from 'app/enums/role.enum';
 import { EmptyConfig } from 'app/interfaces/empty-config.interface';
 import { EmptyComponent } from 'app/modules/empty/empty.component';
+import { PageContentComponent } from 'app/modules/page-content/page-content.component';
 import { PageHeaderComponent } from 'app/modules/page-header/page-title-header/page-header.component';
 import { ApiService } from 'app/modules/websocket/api.service';
 import { dataProtectionDashboardElements } from 'app/pages/data-protection/data-protection-dashboard.elements';
+import { ProjectProtectionCardComponent } from 'app/pages/data-protection/project-protection-card.component';
 import { CloudBackupCardComponent } from './cloud-backup/cloud-backup-card/cloud-backup-card.component';
 import { CloudSyncTaskCardComponent } from './cloudsync/cloudsync-task-card/cloudsync-task-card.component';
 import { ReplicationTaskCardComponent } from './replication/replication-task-card/replication-task-card.component';
@@ -20,7 +22,6 @@ import { SnapshotTaskCardComponent } from './snapshot-task/snapshot-task-card/sn
 @Component({
   selector: 'ix-data-protection-dashboard',
   templateUrl: './data-protection-dashboard.component.html',
-  styleUrls: ['./data-protection-dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     UiSearchDirective,
@@ -29,9 +30,11 @@ import { SnapshotTaskCardComponent } from './snapshot-task/snapshot-task-card/sn
     SnapshotTaskCardComponent,
     RsyncTaskCardComponent,
     ReplicationTaskCardComponent,
+    ProjectProtectionCardComponent,
     EmptyComponent,
     TranslateModule,
     PageHeaderComponent,
+    PageContentComponent,
   ],
 })
 export class DataProtectionDashboardComponent {

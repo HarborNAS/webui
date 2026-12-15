@@ -7,8 +7,8 @@ Standards-Version: 4.0.0
 
 Package: truenas-webui
 Architecture: all
-Depends: ${misc:Depends}
-Description: TrueNAS Angular UI
+Depends: ${misc:Depends}, python3, harboros-im-gate
+Description: HarborOS Angular UI
  .
- This package installs the TrueNAS Angular web-ui component,
- it should be installed as part of the general TrueNAS suite of packages.
+ This package installs the HarborOS Angular web-ui component,
+ it should be installed as part of the general HarborOS suite of packages.

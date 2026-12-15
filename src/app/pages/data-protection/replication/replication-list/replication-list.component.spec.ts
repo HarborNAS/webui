@@ -186,6 +186,14 @@ describe('ReplicationListComponent', () => {
     expect(cells).toEqual(expectedRows);
   });
 
+  it('finds a task by native ID and shows that ID in the expanded row', async () => {
+    spectator.triggerEventHandler(BasicSearchComponent, 'queryChange', String(tasks[0].id));
+    spectator.detectChanges();
+    expect(await table.getCellTexts()).toHaveLength(2);
+    await table.expandRow(0);
+    expect(spectator.query('ix-table-details-row')?.textContent).toMatch(/ID:\s*1/);
+  });
+
   it('shows confirmation dialog when Run Now button is pressed', async () => {
     jest.spyOn(spectator.inject(DialogService), 'confirm');
     await table.expandRow(0);

@@ -114,6 +114,11 @@ export class ReplicationListComponent implements OnInit {
       propertyName: 'name',
     }),
     textColumn({
+      title: this.translate.instant('ID'),
+      propertyName: 'id',
+      hidden: true,
+    }),
+    textColumn({
       title: this.translate.instant('Direction'),
       propertyName: 'direction',
     }),
@@ -291,7 +296,7 @@ export class ReplicationListComponent implements OnInit {
 
   protected onListFiltered(query: string): void {
     this.searchQuery.set(query);
-    this.dataProvider.setFilter({ query, columnKeys: ['name'] });
+    this.dataProvider.setFilter({ query, columnKeys: ['name', 'id'] });
   }
 
   protected columnsChange(columns: typeof this.columns): void {
@@ -346,7 +351,7 @@ export class ReplicationListComponent implements OnInit {
     // Reapply the current filter to preserve search state while updating the task
     this.dataProvider.setFilter({
       query: this.searchQuery(),
-      columnKeys: ['name'],
+      columnKeys: ['name', 'id'],
       list: this.replicationTasks,
     });
   }

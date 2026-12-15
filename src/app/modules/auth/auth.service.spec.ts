@@ -768,6 +768,16 @@ describe('AuthService', () => {
     });
   });
 
+  it('generates a 30-second single-use token for Harbor Assistant Gate requests', async () => {
+    spectator.inject(MockApiService).mockCall('auth.generate_token', 'ONE_TIME_TOKEN');
+    await expect(firstValueFrom(spectator.service.getHarborAssistantOneTimeToken()))
+      .resolves.toBe('ONE_TIME_TOKEN');
+    expect(spectator.inject(ApiService).call).toHaveBeenCalledWith(
+      'auth.generate_token',
+      [30, {}, false, true],
+    );
+  });
+
   // Note: Tests for setupAuthenticationUpdate, setupWsConnectionUpdate, and ngOnDestroy
   // have been removed as they test private/protected implementation details.
   // The behavior of these methods is tested indirectly through the public API.
