@@ -34,6 +34,7 @@ binary-stamp:
 	cp scripts/harbor-demo/deploy.py scripts/harbor-demo/nginx.py scripts/harbor-demo/adopt_packaged_webui.py debian/truenas-webui/usr/lib/harboros/assistant-deployment/
 	cp scripts/harbor-demo/harbor-webui-override.service scripts/harbor-demo/harbor-webui-override.path debian/truenas-webui/usr/lib/harboros/assistant-deployment/
 	mkdir -p debian/truenas-webui/DEBIAN
+	chmod 0755 debian/truenas-webui/DEBIAN
 	install -m 0755 debian/postinst debian/truenas-webui/DEBIAN/postinst
 	rm -rf dist/
 	rm -rf node_modules/
