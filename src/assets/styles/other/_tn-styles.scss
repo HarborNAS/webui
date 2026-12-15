@@ -1,7 +1,7 @@
-@use '@angular/material' as mat;
-@use 'sass:color';
-@use 'sass:map';
-@import 'scss-imports/cssvars';
+@use "@angular/material" as mat;
+@use "sass:color";
+@use "sass:map";
+@import "scss-imports/cssvars";
 $standard-height: 40px;
 @include mat.all-component-typographies();
 @include mat.elevation-classes();
@@ -9,24 +9,25 @@ $standard-height: 40px;
 @include mat.slide-toggle-density(-1);
 @include mat.radio-density(-1);
 @include mat.checkbox-density(-1);
-@import 'angular15';
-@import 'material-overrides';
+@import "angular15";
+@import "material-overrides";
 
 $ix-primary: mat.m2-define-palette($md-primary);
 $ix-accent: mat.m2-define-palette($md-accent);
 
 $ix-typography: mat.m2-define-typography-config($body-1: mat.m2-define-typography-level($font-size: 0.875rem,
-$font-family: var(--font-family-body),),
-$body-2: mat.m2-define-typography-level($font-size: 0.875rem,
-$font-family: var(--font-family-body),),);
+      $font-family: var(--font-family-body),
+    ),
+    $body-2: mat.m2-define-typography-level($font-size: 0.875rem,
+      $font-family: var(--font-family-body),
+    ),
+  );
 
-$ix-theme: mat.m2-define-light-theme((
-  color: (
-    primary: $ix-primary,
-    accent: $ix-accent,
-  ),
-  typography: $ix-typography,
-));
+$ix-theme: mat.m2-define-light-theme((color: (primary: $ix-primary,
+        accent: $ix-accent,
+      ),
+      typography: $ix-typography,
+    ));
 
 $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
 
@@ -49,7 +50,7 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
     color: rgba(0, 0, 0, 0.94);
   }
 
-  .sidebar-panel.mat-sidenav .sidebar-list-item.open > .mat-mdc-list-item-unscoped-content > .sub-menu {
+  .sidebar-panel.mat-sidenav .sidebar-list-item.open>.mat-mdc-list-item-unscoped-content>.sub-menu {
     @include variable(border-left, --primary, $primary, !important);
   }
 
@@ -149,11 +150,6 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
     @include variable(color, --fg2, $fg2);
   }
 
-  .mat-button-toggle-checked {
-    @include variable(color, --fg2, $fg2);
-    background-color: rgba(0, 0, 0, 0.1);
-  }
-
   .mat-mdc-card .mat-divider {
     @include variable(background, --alt-fg1, $alt-fg1);
     opacity: 0.15;
@@ -168,7 +164,6 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
   .mat-mdc-menu-panel a,
   .mat-mdc-paginator-navigation-next,
   .mat-mdc-paginator-navigation-previous,
-
   .mat-nav-list .mat-mdc-list-item,
   .mat-mdc-form-field-label,
   .mat-mdc-selection-list .mat-mdc-list-item,
@@ -205,6 +200,11 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
   .mat-nav-list a {
     @include variable(background, --bg2, $bg2);
     @include variable(color, --fg2, $fg2, !important);
+  }
+
+  .mat-mdc-menu-panel {
+    border-radius: var(--mdc-dialog-container-shape);
+    overflow: hidden;
   }
 
   .mat-mdc-option.mat-mdc-option-disabled {
@@ -362,8 +362,13 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
     border-radius: var(--mdc-dialog-container-shape);
     max-width: 800px;
 
+    .mdc-dialog__container {
+      border-radius: var(--mdc-dialog-container-shape);
+      overflow: hidden;
+    }
+
     :not(.mat-mdc-dialog-content) {
-      > form {
+      >form {
         padding: 0 24px 24px;
 
         .mat-mdc-dialog-content,
@@ -472,8 +477,11 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
   }
 
   .fn-theme-tooltip {
-    @import 'ngx-popperjs/scss/theme';
-    @include ngx-popperjs-theme(var(--primary), var(--primary-txt), 400px, 20001);
+    @import "ngx-popperjs/scss/theme";
+    @include ngx-popperjs-theme(var(--primary),
+      var(--primary-txt),
+      400px,
+      20001);
   }
 
   .fn-theme-red {
@@ -535,10 +543,10 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
 
   .mdc-button--outlined {
     background-color: transparent !important;
-    border: 1px solid currentColor !important;
+    border: 1px solid #A4ACB9 !important;
     border-radius: 25px !important;
-    height: 30px;
-    line-height: 30px;
+    height: 36px;
+    line-height: 36px;
 
     &.fn-theme-primary {
       @include variable(color, --primary, $primary, !important);
@@ -581,7 +589,7 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
     }
   }
 
-  .mat-mdc-button[color='default'] {
+  .mat-mdc-button[color="default"] {
     @include variable(color, --fg2, $fg2, !important);
   }
 
@@ -669,11 +677,11 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
     color: var(--accent);
   }
 
-  input[type=number] {
+  input[type="number"] {
     appearance: textfield !important;
   }
 
-  input[type=number]::-webkit-inner-spin-button {
+  input[type="number"]::-webkit-inner-spin-button {
     appearance: none;
   }
 
@@ -707,7 +715,8 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
   }
 
   .mat-mdc-card {
-    border-radius: 0;
+    border-radius: 20px;
+    overflow: hidden;
 
     ix-empty .empty-page {
       margin: 0;
@@ -742,6 +751,7 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
   .mat-mdc-select-panel,
   .mat-mdc-select-panel {
     max-height: 50vh !important; // values over 50vh will push last visible element out the screen
+    border-radius: 24px !important;
   }
 
   mat-hint {
@@ -777,7 +787,7 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
     background-color: var(--bg2);
     border-left: 6px solid var(--primary);
 
-    .mat-mdc-list-item-unscoped-content > a {
+    .mat-mdc-list-item-unscoped-content>a {
       background-color: var(--bg2);
 
       tn-icon {
@@ -785,7 +795,7 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
       }
     }
 
-    .mat-mdc-list-item-unscoped-content > a:focus-visible {
+    .mat-mdc-list-item-unscoped-content>a:focus-visible {
       background: var(--hover-bg);
     }
   }
@@ -831,10 +841,10 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
   }
 
   .topbar-panel {
-    .mat-mdc-dialog-container {
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-    }
+    // .mat-mdc-dialog-container {
+    // border-top-left-radius: 0;
+    // border-top-right-radius: 0;
+    // }
 
     .mat-mdc-dialog-content {
       overflow: auto !important;
@@ -847,10 +857,10 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
 
   // Disabled form fields
   .form-element .mat-mdc-text-field-wrapper[disabled],
-  .form-element input[type=email][disabled],
-  .form-element input[type=number][disabled],
-  .form-element input[type=password][disabled],
-  .form-element input[type=text][disabled],
+  .form-element input[type="email"][disabled],
+  .form-element input[type="number"][disabled],
+  .form-element input[type="password"][disabled],
+  .form-element input[type="text"][disabled],
   .form-element select[disabled],
   .form-element textarea[disabled] {
     opacity: var(--disabled-opacity);
@@ -865,21 +875,24 @@ $primary-dark: color.adjust(map.get($md-primary, 500), $lightness: -8%);
     color: var(--orange);
     margin-right: 10px;
   }
-} // end of ix theme
+}
+
+// end of ix theme
 
 .mdc-list-item__primary-text {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
+  color: var(--fg1) !important;
 
-  > span {
+  >span {
     align-items: center;
     display: flex;
   }
 }
 
-ix-tree-node[aria-level='2'],
-ix-nested-tree-node[aria-level='2'] {
+ix-tree-node[aria-level="2"],
+ix-nested-tree-node[aria-level="2"] {
   ix-bootenv-node-item {
     padding-left: 33px;
   }
@@ -893,9 +906,11 @@ ix-nested-tree-node[aria-level='2'] {
 .input-container {
   font-size: 12px;
 }
-
 .mdc-menu-surface.mat-mdc-select-panel {
-  box-shadow: 0 2px 4px -1px #0003, 0 4px 5px #00000024, 0 1px 10px #0000001f;
+  box-shadow:
+    0 2px 4px -1px #0003,
+    0 4px 5px #00000024,
+    0 1px 10px #0000001f;
   margin-top: 5px !important;
   padding: 0 !important;
 }
@@ -913,7 +928,7 @@ mat-select {
 }
 
 input {
-  padding: 8px;
+  padding: 4px;
 }
 
 textarea {

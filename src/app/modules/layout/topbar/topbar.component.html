@@ -1,52 +1,72 @@
-<nav [attr.aria-label]="'Top bar' | translate">
-  <mat-toolbar class="topbar">
+<div class="h-[104px] flex items-center w-full">
+<nav class="w-full" [attr.aria-label]="'Top bar' | translate">
+  <mat-toolbar class="topbar bg-transparent!">
     <mat-toolbar-row>
       <!-- Sidenav toggle button -->
-      <button
-        mat-icon-button
-        id="sidenavToggle"
-        matTooltipPosition="right"
-        ixTest="toggle-sidenav"
-        [attr.aria-label]="'Toggle Sidenav' | translate"
-        [matTooltip]="tooltips.toggleCollapse | translate"
-        (click)="onSidenavIndicatorPressed()"
-      >
-        <tn-icon size="lg" name="menu" library="mdi"></tn-icon>
-      </button>
-
-      <ix-global-search-trigger></ix-global-search-trigger>
-
-      <ix-truenas-logo></ix-truenas-logo>
-
-      <div class="topbar-mobile-footer" [class.has-console-footer]="hasConsoleFooter$ | async">
-        <span
-          [matTooltip]="'Send Feedback' | translate"
-        >
-          <button
-            mat-icon-button
-            class="topbar-button-right"
-            ixTest="leave-feedback"
-            [ixUiSearch]="searchableElements.elements.sendFeedback"
-            (click)="onFeedbackIndicatorPressed()"
-          >
-            <tn-icon size="lg" name="emoticon" library="mdi"></tn-icon>
+      <div class="flex justify-start gap-4 items-center w-full">
+        <ix-harbor-icon name="app-topbar-logo" class="ix-topbar-logo ml-4"></ix-harbor-icon>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="showAboutNasDialog()">
+            {{ "About HarborOS" | translate }}
           </button>
-        </span>
+          <a mat-menu-item [routerLink]="['/system/general']">
+            {{ "System" | translate }}
+          </a>
+        </mat-menu>
 
-        <ix-truecommand-button></ix-truecommand-button>
-        @if (hasTncConfig()) {
+        <b class="text-base font-bold">{{ pageTitle | translate }}</b>
+      </div>
+
+      <div
+        class="topbar-mobile-footer"
+        [class.has-console-footer]="hasConsoleFooter$ | async"
+      >
+        <div class="topbar-button-right">
+          <ix-global-search-trigger></ix-global-search-trigger>
+        </div>
+
+        <span [matTooltip]="'Send Feedback' | translate">
+            <button
+              mat-icon-button
+              class="topbar-button-right bg-white! size-[50px]!"
+              ixTest="leave-feedback"
+              [matMenuTriggerFor]="feedbackMenu"
+            >
+              <tn-icon class="!text-foreground" name="app-emoticon" library="custom" size="lg"></tn-icon>
+            </button>
+            <mat-menu #feedbackMenu="matMenu">
+              <a
+                mat-menu-item
+                href="https://github.com/HarborNAS/community/discussions/new?category=bug"
+                target="_blank"
+              >
+                {{ "Submit a Bug Report" | translate }}
+              </a>
+              <a
+                mat-menu-item
+                href="https://github.com/HarborNAS/community/discussions/new?category=feedback"
+                target="_blank"
+              >
+                {{ "Submit Feedback" | translate }}
+              </a>
+            </mat-menu>
+          </span>
+
+
+        <!-- <ix-truecommand-button></ix-truecommand-button> -->
+          <!-- @if (hasTncConfig()) {
           <ix-truenas-connect-button></ix-truenas-connect-button>
-        }
+        } -->
 
         @if (hasRebootRequiredReasons()) {
           <button
             mat-icon-button
-            class="topbar-button-right"
+            class="topbar-button-right size-[50px]! bg-background"
             ixTest="reboot-info"
             [matTooltip]="tooltips.rebootInfo | translate"
             (click)="showRebootInfoDialog()"
           >
-            <tn-icon size="lg" class="movement" name="update" library="mdi"></tn-icon>
+            <tn-icon class="movement !text-foreground" name="update" library="mdi" size="lg"></tn-icon>
           </button>
         }
 
@@ -60,7 +80,7 @@
             [matTooltip]="tooltips.update | translate"
             (click)="showUpdateDialog()"
           >
-            <tn-icon size="lg" class="movement" name="download" library="mdi"></tn-icon>
+            <tn-icon class="movement !text-foreground" name="download" library="mdi" size="lg"></tn-icon>
           </button>
         }
         <ix-checkin-indicator></ix-checkin-indicator>
@@ -73,7 +93,7 @@
           #alertIndicator
           matBadgeSize="small"
           mat-icon-button
-          class="topbar-button-right"
+          class="topbar-button-right bg-background! size-[50px]! rounded-full!"
           ixTest="alerts-indicator"
           [class.severity-critical]="alertSeverity() === 'critical'"
           [class.severity-warning]="alertSeverity() === 'warning'"
@@ -86,9 +106,10 @@
           (click)="onAlertIndicatorPressed()"
         >
           <tn-icon
+            class="!text-foreground"
+            name="app-notifications"
+            library="custom"
             size="lg"
-            name="bell"
-            library="mdi"
             [class.alert-critical]="alertSeverity() === 'critical'"
             [class.alert-warning]="alertSeverity() === 'warning'"
           ></tn-icon>
@@ -100,3 +121,4 @@
     </mat-toolbar-row>
   </mat-toolbar>
 </nav>
+</div>

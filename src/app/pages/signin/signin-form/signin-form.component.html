@@ -30,7 +30,12 @@
       ixTest="log-in"
       [disabled]="isFormDisabled()"
     >
-      {{ isSubmitting() ? ('Logging in...' | translate) : ('Log In' | translate) }}
+      <span class="flex items-center gap-2 h-full">
+        @if (isLoading()) {
+          <tn-icon name="loading" library="mdi" class="animate-spin"></tn-icon>
+        }
+        {{ isSubmitting() ? ('Logging in...' | translate) : ('Log In' | translate) }}
+      </span>
     </button>
     @if (isLastLoginAttemptFailed) {
       <div class="error">

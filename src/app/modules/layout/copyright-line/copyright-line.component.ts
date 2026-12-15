@@ -23,6 +23,6 @@ export class CopyrightLineComponent {
 
   readonly isCommercialOrEnterprise = toSignal(this.store$.select(selectIsCommercialOrEnterprise));
   readonly targetHref = computed(() => {
-    return this.isCommercialOrEnterprise() ? 'https://truenas.com/production' : 'https://truenas.com/testdrive';
+    return this.isCommercialOrEnterprise() ? 'https://truenas.com/production' : 'https://github.com/HarborNAS';
   });
 }

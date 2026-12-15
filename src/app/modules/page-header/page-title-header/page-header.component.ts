@@ -1,46 +1,53 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, OnDestroy, OnInit, inject } from '@angular/core';
+import { AsyncPipe, NgClass } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
+import { TnIconComponent } from '@truenas/ui-components';
 import { map } from 'rxjs/operators';
 import { LayoutService } from 'app/modules/layout/layout.service';
 import { PageTitleService } from 'app/modules/layout/page-title.service';
 import { FakeProgressBarComponent } from 'app/modules/loader/components/fake-progress-bar/fake-progress-bar.component';
-import { BreadcrumbComponent } from 'app/modules/page-header/breadcrumb/breadcrumb.component';
 import { HeaderBadgeComponent } from 'app/modules/page-header/header-badge/header-badge.component';
 import { TooltipComponent } from 'app/modules/tooltip/tooltip.component';
+import { NavigationService } from 'app/services/navigation/navigation.service';
+import { appBarClosed, appBarMinimized } from 'app/store/app-bar/app-bar.actions';
 
-/**
- * Usage:
- * Use in your template to override default page title.
- * If you don't use this component, the default page title will be shown.
- */
 @Component({
   selector: 'ix-page-header',
   templateUrl: './page-header.component.html',
-  styleUrls: ['./page-header.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    BreadcrumbComponent,
     HeaderBadgeComponent,
     FakeProgressBarComponent,
     TranslateModule,
     AsyncPipe,
     TooltipComponent,
+    TnIconComponent,
+    NgClass,
   ],
 })
 export class PageHeaderComponent implements OnInit, OnDestroy {
   private pageTitleService = inject(PageTitleService);
   private layoutService = inject(LayoutService);
+  private router = inject(Router);
+  private store = inject(Store);
+  private navService = inject(NavigationService);
 
   readonly pageTitle = input<string>();
   readonly customBadgeTitle = input<string>();
   readonly tooltip = input<string>();
   readonly loading = input(false);
+  // Indicates if this is a sub-page header (with smaller font size)
+  readonly isSub = input(false);
 
-  /**
-   * You probably don't need to use this.
-   * Set to true for automatic header when no header is set.
-   */
   readonly default = input(false);
 
   readonly defaultTitle$ = this.pageTitleService.title$;
@@ -50,7 +57,6 @@ export class PageHeaderComponent implements OnInit, OnDestroy {
       if (!this.pageTitle()) {
         return defaultTitle;
       }
-
       return this.pageTitle();
     }),
   );
@@ -65,5 +71,35 @@ export class PageHeaderComponent implements OnInit, OnDestroy {
     if (!this.default()) {
       this.layoutService.hasCustomPageHeader$.next(false);
     }
+  }
+
+  goBack(): void {
+    history.back();
+  }
+
+  minimize(): void {
+    const currentState = this.getCurrentMenuItemState();
+    this.store.dispatch(appBarMinimized({ stateName: currentState }));
+  }
+
+  close(): void {
+    const currentState = this.getCurrentMenuItemState();
+    this.store.dispatch(appBarClosed({ stateName: currentState }));
+  }
+
+  private getCurrentMenuItemState(): string {
+    const currentUrl = this.router.url.replace('/', '');
+
+    const matchedItem = this.navService.menuItems.find((item) => {
+      if (currentUrl.startsWith(item.state)) return true;
+
+      if (item.sub) {
+        return item.sub.some((subItem) => subItem.state === currentUrl);
+      }
+
+      return false;
+    });
+
+    return (matchedItem?.state || currentUrl || 'desktop').toLowerCase();
   }
 }

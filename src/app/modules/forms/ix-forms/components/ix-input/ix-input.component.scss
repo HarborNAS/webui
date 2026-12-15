@@ -2,10 +2,12 @@
 @import 'text-security/text-security.css';
 
 :host {
+  border-radius: 12px;
   color: var(--fg1);
   display: block;
   margin-bottom: 12px;
   margin-top: 12px;
+  overflow: hidden;
   padding: 8px 0;
 
   :host-context(ix-editable) & {
@@ -24,12 +26,14 @@
 }
 
 .input-container {
+  align-items: center;
   background: var(--bg1);
   border: solid 1.5px var(--lines);
-  border-radius: 2px;
+  border-radius: 12px;
   display: flex;
   flex-direction: row;
   font-size: 12px;
+  overflow: hidden;
   position: relative;
 
   @include prevent-ios-autozoom;
@@ -82,6 +86,9 @@
 }
 
 .input-container {
+  height: 46px;
+  border-radius: 100px;
+
   .toggle_pw {
     @include variable(display, --toggle_pw_display_prop, 'inline');
     opacity: var(--disabled-opacity);

@@ -3,7 +3,7 @@ import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, i
 import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
-import { TnIconComponent, tnIconMarker } from '@truenas/ui-components';
+import { tnIconMarker } from '@truenas/ui-components';
 import { EmptyType } from 'app/enums/empty-type.enum';
 import { assertUnreachable } from 'app/helpers/assert-unreachable.utils';
 import { EmptyConfig } from 'app/interfaces/empty-config.interface';
@@ -17,7 +17,6 @@ import { TestDirective } from 'app/modules/test-id/test.directive';
   imports: [
     CdkPortalOutlet,
     MatProgressSpinner,
-    TnIconComponent,
     MatButton,
     TranslateModule,
     TestDirective,
@@ -55,7 +54,7 @@ export class IxTableEmptyRowComponent implements AfterViewInit {
   }
 
   getIcon(): string {
-    let icon: string = tnIconMarker('truenas-logo', 'custom');
+    let icon: string = tnIconMarker('harbor-logo', 'custom');
     const conf = this.conf();
     if (conf.icon) {
       icon = conf.icon;
@@ -63,7 +62,7 @@ export class IxTableEmptyRowComponent implements AfterViewInit {
       const type = conf.type;
       switch (type) {
         case EmptyType.Loading:
-          icon = tnIconMarker('truenas-logo', 'custom');
+          icon = tnIconMarker('harbor-logo', 'custom');
           break;
         case EmptyType.FirstUse:
           icon = tnIconMarker('rocket', 'mdi');

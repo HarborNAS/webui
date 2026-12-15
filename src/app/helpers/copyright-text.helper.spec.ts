@@ -6,11 +6,11 @@ const buildYear = environment.buildYear;
 
 describe('getCopyrightHtml', () => {
   it('general: copyright text', () => {
-    expect(getCopyrightHtml()).toBe(`TrueNAS® <br /> © ${buildYear}`);
+    expect(getCopyrightHtml()).toBe(`HarborOS® <br /> © ${buildYear}`);
   });
 
   it('community edition: copyright text', () => {
-    expect(getCopyrightHtml(ProductType.CommunityEdition)).toBe(`TrueNAS® Community Edition <br /> © ${buildYear}`);
+    expect(getCopyrightHtml(ProductType.CommunityEdition)).toBe(`HarborOS® Community Edition <br /> © ${buildYear}`);
   });
 
   it('commercial: copyright text', () => {
@@ -18,6 +18,6 @@ describe('getCopyrightHtml', () => {
   });
 
   it('enterprise: copyright text', () => {
-    expect(getCopyrightHtml(ProductType.Enterprise)).toBe(`TrueNAS® Enterprise <br /> © ${buildYear}`);
+    expect(getCopyrightHtml(ProductType.Enterprise)).toBe(`HarborOS® Enterprise <br /> © ${buildYear}`);
   });
 });

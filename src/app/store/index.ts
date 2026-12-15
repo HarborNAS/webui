@@ -15,6 +15,9 @@ import { userStateKey } from 'app/pages/credentials/users/store/user.selectors';
 import { SnapshotEffects } from 'app/pages/datasets/modules/snapshots/store/snapshot.effects';
 import { snapshotReducer, SnapshotsState } from 'app/pages/datasets/modules/snapshots/store/snapshot.reducer';
 import { snapshotStateKey } from 'app/pages/datasets/modules/snapshots/store/snapshot.selectors';
+import { AppBarEffects } from 'app/store/app-bar/app-bar.effects';
+import { appBarReducer, AppBarState } from 'app/store/app-bar/app-bar.reducer';
+import { appBarStateKey } from 'app/store/app-bar/app-bar.selectors';
 import { EntitlementsEffects } from 'app/store/entitlements/entitlements.effects';
 import { entitlementsReducer, EntitlementsState } from 'app/store/entitlements/entitlements.reducer';
 import { entitlementsStateKey } from 'app/store/entitlements/entitlements.selectors';
@@ -51,6 +54,7 @@ export interface AppState {
   [systemInfoStateKey]: SystemInfoState;
   [haInfoStateKey]: HaInfoState;
   [entitlementsStateKey]: EntitlementsState;
+  [appBarStateKey]: AppBarState[];
   [servicesStateKey]: ServicesState;
   [networkInterfacesKey]: NetworkInterfacesState;
   [rebootInfoStateKey]: RebootInfoState;
@@ -68,6 +72,7 @@ export const rootReducers: ActionReducerMap<AppState> = {
   [systemInfoStateKey]: systemInfoReducer,
   [haInfoStateKey]: haInfoReducer,
   [entitlementsStateKey]: entitlementsReducer,
+  [appBarStateKey]: appBarReducer,
   [servicesStateKey]: servicesReducer,
   [networkInterfacesKey]: networkInterfacesReducer,
   [rebootInfoStateKey]: rebootInfoReducer,
@@ -93,4 +98,5 @@ export const rootEffects = [
   UserEffects,
   GroupEffects,
   SnapshotEffects,
+  AppBarEffects,
 ];

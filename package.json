@@ -2,13 +2,15 @@
   "name": "truenas-webui",
   "version": "1.2.0",
   "license": "GPLv3",
-  "description": "TrueNAS WebUI",
+  "description": "HarborOS WebUI",
   "type": "module",
-  "homepage": "https://github.com/truenas/webui/",
+  "homepage": "https://github.com/HarborNAS/webui/",
   "scripts": {
-    "buildng": "node ./setup-production-env.js && NODE_OPTIONS=--max-old-space-size=8192 yarn ng build",
+    "buildng": "node ./setup-production-env.js && NODE_OPTIONS=--max-old-space-size=8192 node ./node_modules/@angular/cli/bin/ng.js build",
     "build": "yarn run clean:dist && yarn tn-icons && yarn buildng && yarn tsx scripts/update-sw-version.ts",
     "build:prod": "yarn tn-icons && yarn buildng --configuration production --base-href /ui/ && yarn tsx scripts/update-sw-version.ts",
+    "build:harboros-nexus": "yarn tn-icons && yarn buildng --configuration harboros-nexus --base-href /ui/ && yarn tsx scripts/update-sw-version.ts",
+    "build:harbornavi-k3": "yarn tn-icons && yarn buildng --configuration harbornavi-k3 --base-href /ui/ && yarn tsx scripts/update-sw-version.ts",
     "check-env": "cd $(git rev-parse --show-toplevel) && yarn run ui check-env",
     "clean:coverage": "rimraf coverage",
     "clean:dist": "rimraf dist",
@@ -18,8 +20,8 @@
     "extract-ui-search-elements": "tsx scripts/ui-search/extract-ui-search-elements.ts",
     "lint": "tsx node_modules/@truenas/common-typescript/scripts/lint.ts",
     "lint:fix": "tsx node_modules/@truenas/common-typescript/scripts/lint.ts --fix",
-    "tn-icons": "truenas-icons generate --src ./src/app --output ./src/assets/tn-icons --url assets/tn-icons",
-    "ng": "ng",
+    "tn-icons": "tsx scripts/generate-tn-icons.ts",
+    "ng": "node ./node_modules/@angular/cli/bin/ng.js",
     "prepare": "husky",
     "reinstall": "rimraf yarn.lock; rimraf node_modules; yarn cache clean -f; yarn install",
     "start": "yarn run check-env && yarn tn-icons && node --max-old-space-size=8192 ./node_modules/@angular/cli/bin/ng serve --no-hmr --proxy-config proxy.config.json",
@@ -29,14 +31,17 @@
     "test:changed": "node node_modules/@truenas/common-typescript/scripts/test_changed.js",
     "test:pr": "yarn run check-env && echo 'Setting up temporary environment file...\\n' && yarn run ui remote -i 'headless.local' && jest --coverage",
     "test:watch": "jest --watch",
-    "translations": "yarn extract && yarn extract-ui-search-elements && yarn validate-translations",
+    "check:harbor-assistant-i18n": "node scripts/check-harbor-assistant-i18n.mjs",
+    "check:harbor-assistant-delivery": "node scripts/check-harbor-assistant-delivery.mjs",
+    "check:harbornavi-k3-package": "bash scripts/harbornavi-k3/check-package-contract.sh",
+    "translations": "yarn extract && yarn extract-ui-search-elements && yarn check:harbor-assistant-i18n && yarn validate-translations",
     "ui": "cd $(git rev-parse --show-toplevel) && tsx ./scripts/ui/ui.ts",
     "auth-url": "tsx ./scripts/playwright-helpers/generate-token.ts",
     "validate-translations": "node scripts/validate_translations.js"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/truenas/webui.git"
+    "url": "https://github.com/HarborNAS/webui.git"
   },
   "bugs": {
     "url": "https://ixsystems.atlassian.net"
@@ -101,6 +106,7 @@
     "@shopify/eslint-plugin": "~50.0.0",
     "@smarttools/eslint-plugin-rxjs": "~1.0.22",
     "@stylistic/eslint-plugin": "~2.9.0",
+    "@tailwindcss/postcss": "~4.1.13",
     "@truenas/common-typescript": "github:truenas/tn-common-typescript#master",
     "@truenas/ui-components": "0.1.57",
     "@types/cheerio": "~0.22.35",
@@ -139,6 +145,7 @@
     "email-validator": "~2.0.4",
     "fontfaceobserver": "^2.3.0",
     "fuse.js": "~7.0.0",
+    "hls.js": "1.6.15",
     "html2canvas": "~1.4.1",
     "husky": "^9.1.6",
     "immer": "~10.1.1",
@@ -173,10 +180,12 @@
     "ngx-skeleton-loader": "~5.0.0",
     "ngx-translate-messageformat-compiler": "~7.0.0",
     "ngx-webstorage": "~18.0.0",
+    "postcss": "~8.5.6",
     "rimraf": "~6.0.1",
     "rxjs": "~7.8.1",
     "stylelint": "~17.4.0",
     "stylelint-config-sass-guidelines": "~13.0.0",
+    "tailwindcss": "~4.1.13",
     "text-security": "~3.2.1",
     "ts-jest": "~29.4.6",
     "tsconfig-paths": "~4.2.0",
@@ -203,6 +212,8 @@
     "@mdi/js": "~7.4.47",
     "@typescript-eslint/types": "~8.41.0",
     "@typescript-eslint/utils": "~8.41.0",
+    "baseline-browser-mapping": "~2.10.0",
+    "postcss-scss": "~4.0.9",
     "prettier": "~3.6.2"
   }
 }

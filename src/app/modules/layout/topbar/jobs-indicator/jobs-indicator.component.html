@@ -4,7 +4,7 @@
   matBadgeColor="warn"
   mat-icon-button
   id="task-manager"
-  class="topbar-button-right"
+  class="topbar-button-right bg-background! size-[50px]! rounded-full!"
   ixTest="jobs-manager"
   [matBadge]="jobBadgeCount"
   [matBadgeHidden]="jobBadgeCount === 0"
@@ -12,5 +12,5 @@
   [ixUiSearch]="searchableElements.elements.jobs"
   (click)="onIndicatorPressed()"
 >
-  <tn-icon size="lg" name="clipboard-text" library="mdi"></tn-icon>
+  <tn-icon class="!text-foreground" size="lg" name="app-assignment" library="custom"></tn-icon>
 </button>

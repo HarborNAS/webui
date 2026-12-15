@@ -1,18 +1,16 @@
-import { AsyncPipe } from '@angular/common';
-import {
-  AfterViewInit, ChangeDetectionStrategy, Component, computed, DestroyRef,
-  ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, inject,
-} from '@angular/core';
+import { AsyncPipe, NgClass } from '@angular/common';
+import { AfterViewInit, ChangeDetectionStrategy, Component, computed, DestroyRef, OnDestroy, OnInit, QueryList,
+  ViewChildren, inject,
+  ElementRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
 import {
-  MatDrawerMode, MatSidenav, MatSidenavContainer, MatSidenavContent,
+  MatDrawerMode, MatSidenav, MatSidenavContainer,
 } from '@angular/material/sidenav';
-import { MatTooltip } from '@angular/material/tooltip';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
-import { TnIconComponent } from '@truenas/ui-components';
-import { filter, map, pairwise, startWith } from 'rxjs';
+import { filter, map, Subject, pairwise, startWith } from 'rxjs';
 import { exploreNasEnterpriseLink } from 'app/constants/explore-nas-enterprise-link.constant';
 import { productTypeLabels } from 'app/enums/product-type.enum';
 import { hashMessage } from 'app/helpers/hash-message';
@@ -23,15 +21,9 @@ import { selectIsAlertPanelOpen } from 'app/modules/alerts/store/alert.selectors
 import { searchDelayConst } from 'app/modules/global-search/constants/delay.const';
 import { UiSearchDirectivesService } from 'app/modules/global-search/services/ui-search-directives.service';
 import { LanguageService } from 'app/modules/language/language.service';
-import { ConsoleFooterComponent } from 'app/modules/layout/console-footer/console-footer.component';
-import { CopyrightLineComponent } from 'app/modules/layout/copyright-line/copyright-line.component';
-import { NavigationComponent } from 'app/modules/layout/navigation/navigation.component';
-import { SecondaryMenuComponent } from 'app/modules/layout/secondary-menu/secondary-menu.component';
+import { AppBarComponent } from 'app/modules/layout/app-bar/app-bar.component';
 import { SidenavService } from 'app/modules/layout/sidenav.service';
 import { TopbarComponent } from 'app/modules/layout/topbar/topbar.component';
-import { TruenasLogoComponent } from 'app/modules/layout/topbar/truenas-logo/truenas-logo.component';
-import { DefaultPageHeaderComponent } from 'app/modules/page-header/default-page-header/default-page-header.component';
-import { TestDirective } from 'app/modules/test-id/test.directive';
 import { ThemeService } from 'app/modules/theme/theme.service';
 import { FocusService } from 'app/services/focus.service';
 import { SessionTimeoutService } from 'app/services/session-timeout.service';
@@ -48,23 +40,17 @@ import {
   styleUrls: ['./admin-layout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TestDirective,
+    NgClass,
+    MatButtonModule,
     MatSidenavContainer,
     MatSidenav,
-    TnIconComponent,
-    NavigationComponent,
-    SecondaryMenuComponent,
-    MatTooltip,
-    CopyrightLineComponent,
-    MatSidenavContent,
+    AppBarComponent,
     TopbarComponent,
-    DefaultPageHeaderComponent,
     RouterOutlet,
-    ConsoleFooterComponent,
+    RouterLink,
     AlertsPanelComponent,
     AsyncPipe,
     TranslateModule,
-    TruenasLogoComponent,
   ],
 })
 export class AdminLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -73,13 +59,14 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   private store$ = inject<Store<AppState>>(Store);
   private languageService = inject(LanguageService);
   private sessionTimeoutService = inject(SessionTimeoutService);
-  private router = inject(Router);
+  router = inject(Router);
   private searchDirectives = inject(UiSearchDirectivesService);
   private focusService = inject(FocusService);
   private destroyRef = inject(DestroyRef);
+  private destroy$ = new Subject<void>();
 
   @ViewChildren(MatSidenav) private sideNavs: QueryList<MatSidenav>;
-  @ViewChild('alertPanel', { static: true }) private alertPanel: ElementRef<HTMLElement>;
+  @ViewChild('alertPanel') private alertPanel?: ElementRef<HTMLElement>;
   @ViewChild(TopbarComponent) private topbar: TopbarComponent;
 
   readonly hostname$ = this.store$.pipe(waitForSystemInfo, map(({ hostname }) => hostname));
@@ -91,6 +78,7 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   // angular tooltips are unable to display HTML content, so we just remove the `<br>` tags
   // credit <https://github.com/JackW6809> for the replace pattern!
   readonly copyrightText = computed(() => this.copyrightHtml().replace(/<br\s*\/?>/gi, '\n'));
+  isInit = false;
 
   protected currentMessageHref = computed(() => `${exploreNasEnterpriseLink}?m=${hashMessage(this.productType())}`);
 
@@ -198,6 +186,7 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.sidenavService.setSidenav(this.sideNavs?.first);
     this.disableSidenavFocusTrap();
+    this.isInit = true;
   }
 
   private disableSidenavFocusTrap(): void {
@@ -215,6 +204,8 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sessionTimeoutService.stop();
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private listenForSidenavChanges(): void {
@@ -234,7 +225,8 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   onAlertPanelKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;
 
-    const container = this.alertPanel.nativeElement as HTMLElement;
+    const container = this.alertPanel?.nativeElement;
+    if (!container) return;
     const focusable = this.focusService.getFocusableElements(container);
     if (!focusable.length) return;
 
@@ -261,7 +253,7 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(([prev, curr]) => {
       if (!prev && curr) {
-        setTimeout(() => this.alertPanel.nativeElement.focus());
+        setTimeout(() => this.alertPanel?.nativeElement?.focus());
       } else if (prev && !curr) {
         this.topbar?.focusAlertIndicator();
       }

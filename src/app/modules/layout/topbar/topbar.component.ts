@@ -5,16 +5,20 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatBadge } from '@angular/material/badge';
-import { MatIconButton } from '@angular/material/button';
+import { MatIconButton, MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+// import { MatIconRegistry } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbar, MatToolbarRow } from '@angular/material/toolbar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
+import { DomSanitizer } from '@angular/platform-browser';
+import { Router, NavigationEnd } from '@angular/router';
+import { ɵɵRouterLink } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { TnIconComponent } from '@truenas/ui-components';
+import { TnIconComponent, TnIconRegistryService } from '@truenas/ui-components';
 import {
-  filter, Observable, Subscription, switchMap, tap,
+  filter, map, Observable, Subscription, switchMap, tap,
 } from 'rxjs';
 import { UiSearchDirective } from 'app/directives/ui-search.directive';
 import { JobState } from 'app/enums/job-state.enum';
@@ -27,7 +31,9 @@ import { RebootRequiredDialog } from 'app/modules/dialog/components/reboot-requi
 import { UpdateDialog } from 'app/modules/dialog/components/update-dialog/update-dialog.component';
 import { FeedbackDialog } from 'app/modules/feedback/components/feedback-dialog/feedback-dialog.component';
 import { GlobalSearchTriggerComponent } from 'app/modules/global-search/components/global-search-trigger/global-search-trigger.component';
+import { HarborIconComponent } from 'app/modules/harbor-icon/harbor-icon.component';
 import { selectUpdateJobs } from 'app/modules/jobs/store/job.selectors';
+import { AboutNasDialog } from 'app/modules/layout/topbar/about-nas-dialog/about-nas-dialog.component';
 import { CheckinIndicatorComponent } from 'app/modules/layout/topbar/checkin-indicator/checkin-indicator.component';
 import { HaStatusIconComponent } from 'app/modules/layout/topbar/ha-status-icon/ha-status-icon.component';
 import { JobsIndicatorComponent } from 'app/modules/layout/topbar/jobs-indicator/jobs-indicator.component';
@@ -37,10 +43,9 @@ import { topbarDialogPosition } from 'app/modules/layout/topbar/topbar-dialog-po
 import { toolBarElements } from 'app/modules/layout/topbar/topbar.elements';
 import { UserMenuComponent } from 'app/modules/layout/topbar/user-menu/user-menu.component';
 import { TestDirective } from 'app/modules/test-id/test.directive';
-import { TruecommandButtonComponent } from 'app/modules/truecommand/truecommand-button.component';
 import { TruenasConnectService } from 'app/modules/truenas-connect/services/truenas-connect.service';
-import { TruenasConnectButtonComponent } from 'app/modules/truenas-connect/truenas-connect-button.component';
 import { ApiService } from 'app/modules/websocket/api.service';
+import { NavigationService } from 'app/services/navigation/navigation.service';
 import { RebootInfoDialogSuppressionService } from 'app/services/reboot-info-dialog-suppression.service';
 import { SystemGeneralService } from 'app/services/system-general.service';
 import { AppState } from 'app/store';
@@ -48,7 +53,6 @@ import { selectIsHaLicensed } from 'app/store/ha-info/ha-info.selectors';
 import { selectRebootInfo } from 'app/store/reboot-info/reboot-info.selectors';
 import { selectHasConsoleFooter } from 'app/store/system-config/system-config.selectors';
 import { alertIndicatorPressed, sidenavIndicatorPressed } from 'app/store/topbar/topbar.actions';
-import { TruenasLogoComponent } from './truenas-logo/truenas-logo.component';
 
 @Component({
   selector: 'ix-topbar',
@@ -73,9 +77,9 @@ import { TruenasLogoComponent } from './truenas-logo/truenas-logo.component';
     TranslateModule,
     UiSearchDirective,
     TestDirective,
-    TruecommandButtonComponent,
-    TruenasLogoComponent,
-    TruenasConnectButtonComponent,
+    MatButtonModule, MatMenuModule,
+    ɵɵRouterLink,
+    HarborIconComponent,
   ],
 })
 export class TopbarComponent implements OnInit {
@@ -89,7 +93,10 @@ export class TopbarComponent implements OnInit {
   private tnc = inject(TruenasConnectService);
   private apiService = inject<ApiService>(ApiService);
   private rebootInfoSuppression = inject(RebootInfoDialogSuppressionService);
+  private domSanitizer = inject(DomSanitizer);
   private destroyRef = inject(DestroyRef);
+  private iconRegistry = inject(TnIconRegistryService);
+  private navService = inject(NavigationService);
 
   @ViewChild('alertIndicator', { read: ElementRef }) private alertIndicator: ElementRef<HTMLButtonElement>;
 
@@ -102,6 +109,9 @@ export class TopbarComponent implements OnInit {
   updateNotificationSent = false;
   tooltips = helptextTopbar.tooltips;
   protected searchableElements = toolBarElements;
+
+  menuItems = this.navService.menuItems;
+  pageTitle = '';
 
   readonly hasRebootRequiredReasons = signal(false);
   readonly shownDialog = signal(false);
@@ -150,6 +160,18 @@ export class TopbarComponent implements OnInit {
       this.cdr.markForCheck();
     });
 
+    // 1. 先获取初始路由状态
+    this.updatePageTitle(this.router.url);
+
+    // 2. 然后监听路由变化
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.router.url),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((url) => {
+      this.updatePageTitle(url);
+    });
+
     this.store$.select(selectUpdateJobs).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((jobs) => {
       const job = jobs[0];
       if (!job) {
@@ -194,6 +216,18 @@ export class TopbarComponent implements OnInit {
     });
 
     this.showRebootInfoDialog();
+  }
+
+  // 3. 提取更新标题的逻辑到单独方法
+  private updatePageTitle(url: string): void {
+    this.pageTitle = this.menuItems.find((item) => url.startsWith('/' + item.state))?.name || '';
+    this.cdr.markForCheck();
+  }
+
+  showAboutNasDialog(): void {
+    this.matDialog.open(AboutNasDialog, {
+      width: '400px',
+    });
   }
 
   onAlertIndicatorPressed(): void {

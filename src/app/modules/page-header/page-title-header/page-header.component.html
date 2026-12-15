@@ -1,27 +1,44 @@
-<div class="header-container">
-  <ix-breadcrumb class="breadcrumbs"></ix-breadcrumb>
-  <div class="title-container">
-    <div class="title-and-indicator">
-      @let title = pageTitle();
-      <h1>{{ title ? (title | translate) : (currentTitle$ | async) | translate }}</h1>
+<!-- <ix-breadcrumb class="breadcrumbs"></ix-breadcrumb> -->
+<div
+  class="flex justify-between rounded-tl-4xl items-center pt-3 pb-5 px-5 bg-[#fcfaff] border-b border-border text-foreground sticky z-10"
+  [ngClass]="'top-0'">
+  <div>
+    @let title = pageTitle();
+    <h1>
+      {{ title ? (title | translate) : (currentTitle$ | async | translate) }}
+    </h1>
 
-      @if (tooltip()) {
-        <ix-tooltip
-          class="tooltip"
-          [message]="tooltip() | translate"
-        ></ix-tooltip>
-      }
+    @if (tooltip()) {
+    <ix-tooltip class="tooltip" [message]="tooltip() | translate"></ix-tooltip>
+    }
 
-      @if ((hasNewIndicator$ | async) || customBadgeTitle()) {
-        <ix-header-badge [customBadgeTitle]="customBadgeTitle()"></ix-header-badge>
-      }
-    </div>
-
-    <div class="actions-container">
-      <ng-content></ng-content>
-    </div>
+    @if ((hasNewIndicator$ | async) || customBadgeTitle()) {
+    <ix-header-badge [customBadgeTitle]="customBadgeTitle()"></ix-header-badge>
+    }
   </div>
-  @if (loading()) {
-    <ix-fake-progress-bar [loading]="true"></ix-fake-progress-bar>
-  }
+
+  <div class="flex items-center gap-5">
+    <ng-content></ng-content>
+    @if (!isSub()) {
+    <div class="border-r h-[42px]"></div>
+    <div class="flex items-center gap-5">
+      <button mat-button class="cursor-pointer border w-[42px] h-[42px] rounded-full flex items-center justify-center shadow-md"
+        (click)="goBack()">
+        <tn-icon name="chevron-left" library="mdi"></tn-icon>
+      </button>
+      <button mat-button class="cursor-pointer border w-[42px] h-[42px] rounded-full flex items-center justify-center shadow-md"
+        (click)="minimize()">
+        <tn-icon name="minus" library="mdi"></tn-icon>
+      </button>
+
+      <button class="cursor-pointer border w-[42px] h-[42px] rounded-full flex items-center justify-center shadow-md"
+        (click)="close()">
+        <tn-icon name="close" library="mdi"></tn-icon>
+      </button>
+    </div>
+    }
+  </div>
 </div>
+@if (loading()) {
+<ix-fake-progress-bar [loading]="true"></ix-fake-progress-bar>
+}

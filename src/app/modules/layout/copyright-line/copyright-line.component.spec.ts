@@ -36,9 +36,9 @@ describe('CopyrightLineComponent', () => {
     store$.refreshState();
     spectator.detectChanges();
 
-    expect(spectator.fixture.nativeElement).toHaveText(`TrueNAS®  © ${buildYear} iXsystems, Inc. dba  TrueNAS`);
+    expect(spectator.fixture.nativeElement).toHaveText(`HarborOS®  © ${buildYear} iXsystems, Inc. dba  HarborOS`);
     expect(spectator.fixture.nativeElement).toHaveText('iXsystems, Inc');
-    expect(spectator.query('a')).toHaveAttribute('href', 'https://truenas.com/testdrive');
+    expect(spectator.query('a')).toHaveAttribute('href', 'https://github.com/HarborNAS');
   });
 
   it('shows copyright line with product type and year of build', () => {
@@ -46,9 +46,9 @@ describe('CopyrightLineComponent', () => {
     store$.refreshState();
     spectator.detectChanges();
 
-    expect(spectator.fixture.nativeElement).toHaveText(`TrueNAS® Community Edition  © ${buildYear} iXsystems, Inc. dba  TrueNAS`);
+    expect(spectator.fixture.nativeElement).toHaveText(`HarborOS® Community Edition  © ${buildYear} iXsystems, Inc. dba  HarborOS`);
     expect(spectator.fixture.nativeElement).toHaveText('iXsystems, Inc');
-    expect(spectator.query('a')).toHaveAttribute('href', 'https://truenas.com/testdrive');
+    expect(spectator.query('a')).toHaveAttribute('href', 'https://github.com/HarborNAS');
   });
 
   it('shows copyright line with commercial product type and links to production', () => {
@@ -65,7 +65,7 @@ describe('CopyrightLineComponent', () => {
     store$.refreshState();
     spectator.detectChanges();
 
-    expect(spectator.fixture.nativeElement).toHaveText(`TrueNAS® Enterprise  © ${buildYear} iXsystems, Inc. dba  TrueNAS`);
+    expect(spectator.fixture.nativeElement).toHaveText(`HarborOS® Enterprise  © ${buildYear} iXsystems, Inc. dba  HarborOS`);
     expect(spectator.fixture.nativeElement).toHaveText('iXsystems, Inc');
     expect(spectator.query('a')).toHaveAttribute('href', 'https://truenas.com/production');
   });

@@ -10,6 +10,7 @@ export interface MenuItem {
   name: string; // Used as display text for item and title for separator type
   state: string;
   icon?: string;
+  iconActive?: string;
   tooltip?: string;
   sub?: SubMenuItem[];
   isVisible$?: Observable<boolean>;

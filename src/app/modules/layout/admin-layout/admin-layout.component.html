@@ -1,118 +1,33 @@
-<mat-sidenav-container class="app-side-nav-container">
-  <!-- Main side navigation -->
-  <mat-sidenav
-    class="sidebar-panel not-alerts"
-    [style.flex-basis]="sidenavWidth"
-    [opened]="isSidenavOpen"
-    [mode]="sidenavMode"
-    [disableClose]="sidenavMode !== 'over'"
-    (closedStart)="onMenuClosed()"
-  >
-    <div id="scroll-area" class="navigation-hold">
-      <ix-truenas-logo [hideText]="isSidenavCollapsed"></ix-truenas-logo>
+<!-- 'background-image': `url('assets/images/backgrounds/white-bg.jpg')`, -->
+<mat-sidenav-container class="app-side-nav-container flex flex-col h-full overflow-hidden"
+  [class.assistant-console-footer]="hasConsoleFooter$ | async"
+  [style]="{
+    'background-image': `url('assets/images/backgrounds/new-bg.png')`,
+    'background-size': '100% 100%',
+  }">
+  <ix-app-bar></ix-app-bar>
+  <ix-topbar></ix-topbar>
+  <a mat-button class="assistant-mobile-home" routerLink="/desktop" [attr.aria-label]="'Open desktop' | translate">
+    {{ 'Desktop' | translate }}
+  </a>
 
-      <ix-navigation
-        [isSidenavCollapsed]="isSidenavCollapsed"
-        (menuToggled)="toggleMenu($event)"
-        (menuClosed)="toggleMenu()"
-      ></ix-navigation>
-
-      <div class="slidein-nav slidein-nav-sm" [class.slidein-open]="isOpenSecondaryMenu">
-        <ix-secondary-menu
-          [subMenuItems]="subs"
-          [menuName]="menuName"
-          (toggleMenu)="toggleMenu()"
-        ></ix-secondary-menu>
+  <main mat-sidenav-content class="h-full pt-[104px] pb-[30px] pr-[30px] pl-[110px]" [ngClass]="">
+    <div class="assistant-page-workspace relative h-full rounded-4xl overflow-hidden"
+      [ngClass]="router.url.startsWith('/desktop') ? '' : 'bg-background/60'">
+      <div class='h-full'>
+        <router-outlet></router-outlet>
       </div>
+    </div>
+  </main>
 
-      @if (isSidenavCollapsed) {
-        <div
-          class="sidenav-copyright-icon"
-          matTooltipPosition="right"
-          [matTooltip]="copyrightText()"
-        >
-          <tn-icon name="copyright" library="mdi"></tn-icon>
-        </div>
-      } @else {
-        <div class="sidenav-copyright-txt">
-          @if (hostname$ | async; as hostname) {
-            <div
-              class="hostname-label"
-              matTooltipPosition="above"
-              [matTooltip]="'Hostname: {hostname}' | translate: { hostname }"
-            >{{ hostname }}</div>
-          }
-
-          <p class="product-type">
-            @if (isCommunityEdition()) {
-              <a
-                ixTest="navigate-to-enterprise-marketing-link"
-                target="_blank"
-                [href]="currentMessageHref()"
-              >
-                {{ productTypeText }}
-              </a>
-            } @else {
-              <span>
-                {{ productTypeText }}
-              </span>
-            }
-          </p>
-
-          <ix-copyright-line class="copyright-line"></ix-copyright-line>
-        </div>
-      }
+  <!-- Alert bar -->
+  @if (isInit) {
+  <mat-sidenav class="alert-sidenav" position="end" [opened]="isAlertPanelOpen$ | async"
+    (closed)="onAlertsPanelClosed()">
+    <div #alertPanel tabindex="-1" role="complementary" [attr.aria-label]="'Alerts' | translate"
+      (keydown.escape)="onAlertsPanelClosed()" (keydown)="onAlertPanelKeydown($event)">
+      <ix-alerts-panel></ix-alerts-panel>
     </div>
   </mat-sidenav>
-
-  <mat-sidenav-content
-    class="fn-maincontent"
-    [style.flex-basis]="'calc(100% - ' + sidenavWidth + ')'"
-    [style.margin-left]="sidenavWidth"
-  >
-    <div class="slidein-nav slidein-nav-md" [class.slidein-open]="isOpenSecondaryMenu">
-      <ix-secondary-menu
-        [subMenuItems]="subs"
-        [menuName]="menuName"
-        (toggleMenu)="toggleMenu()"
-      ></ix-secondary-menu>
-    </div>
-
-    <ix-topbar></ix-topbar>
-
-    <div class="overlay" [class.isdark]="isOpenSecondaryMenu" (click)="toggleMenu()"></div>
-
-    <!-- App content -->
-    <main
-      class="rightside-content-hold"
-      [class.has-console-footer]="hasConsoleFooter$ | async"
-    >
-      <ix-default-page-header></ix-default-page-header>
-      <router-outlet></router-outlet>
-    </main>
-    @if (hasConsoleFooter$ | async) {
-      <ix-console-footer></ix-console-footer>
-    }
-  </mat-sidenav-content>
-
+  }
 </mat-sidenav-container>
-
-<!-- Alert bar - rendered outside mat-sidenav-container so it layers above CDK overlays (slide-ins) -->
-<div
-  class="alert-panel-backdrop"
-  aria-hidden="true"
-  [class.alert-backdrop-visible]="isAlertPanelOpen$ | async"
-  (click)="onAlertsPanelClosed()"
-></div>
-<div
-  #alertPanel
-  class="alert-panel-container"
-  tabindex="-1"
-  role="complementary"
-  [attr.aria-label]="'Alerts' | translate"
-  [class.alert-panel-open]="isAlertPanelOpen$ | async"
-  (keydown.escape)="onAlertsPanelClosed()"
-  (keydown)="onAlertPanelKeydown($event)"
->
-  <ix-alerts-panel></ix-alerts-panel>
-</div>

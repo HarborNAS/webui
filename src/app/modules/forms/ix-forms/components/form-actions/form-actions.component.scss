@@ -1,4 +1,4 @@
-@import 'scss-imports/variables';
+@import "scss-imports/variables";
 
 :host,
 :host-context(mat-dialog-container .ix-form-container) :host {
@@ -7,6 +7,16 @@
   gap: 8px;
   justify-content: flex-end;
   margin: 0;
+}
+
+.full.submit-button-wrapper {
+  width: 100%;
+  margin-top: 12px;
+
+  ::ng-deep .mdc-button {
+    width: 100%;
+    height: 54px;
+  }
 }
 
 .submit-button-wrapper {
@@ -51,14 +61,13 @@
   flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-start;
-  margin: 0 10px;
 }
 
 :host-context(mat-vertical-stepper) :host {
   flex-wrap: wrap;
   justify-content: flex-start;
 
-  ::ng-deep > * {
+  ::ng-deep>* {
     gap: 8px;
   }
 }

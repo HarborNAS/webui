@@ -1,13 +1,13 @@
 <button
   name="Power"
   mat-icon-button
-  class="topbar-button-right"
+  class="topbar-button-right size-[50px]! bg-background!"
   ixTest="power-menu"
   [matTooltip]="tooltips.power | translate"
   [matMenuTriggerFor]="powerMenu"
   [ixUiSearch]="searchableElements.elements.powerMenu"
 >
-  <tn-icon size="lg" name="power" library="mdi"></tn-icon>
+  <tn-icon class="!text-foreground" size="lg" name="app-power_settings_new" library="custom"></tn-icon>
 </button>
 <mat-menu #powerMenu="matMenu">
   <button

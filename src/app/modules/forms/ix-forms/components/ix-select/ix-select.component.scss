@@ -40,22 +40,12 @@
 .input-container {
   background: var(--bg1);
   border: solid 1.5px var(--lines);
-  border-radius: 2px;
-  font-size: 12px;
+  border-radius: 100px;
   position: relative;
 
   ::ng-deep {
-    .mat-mdc-select-value {
-      padding: 5.1px 8px;
-    }
-
     .mat-mdc-select-trigger {
-      font-size: 12px !important;
-    }
-
-    .mat-mdc-select-min-line {
-      display: block;
-      width: 0;
+      height: 46px;
     }
   }
 
@@ -73,17 +63,4 @@
       opacity: 1;
     }
   }
-}
-
-.loader {
-  display: inline-block;
-  margin-left: -45px;
-  opacity: 0.5;
-  vertical-align: middle;
-}
-
-.option-tooltip {
-  margin-bottom: 0;
-  margin-left: 8px;
-  vertical-align: middle;
 }
