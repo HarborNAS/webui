@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { marker as T } from '@biesbjerg/ngx-translate-extract-marker';
 import { tnIconMarker } from '@truenas/ui-components';
+import { harborCommunityExcludedFeatures } from 'app/constants/harbor-community-features.constant';
 import { EntitlementFeature } from 'app/enums/entitlement-feature.enum';
 import { MenuItem, MenuItemType } from 'app/interfaces/menu-item.interface';
 import { AuthService } from 'app/modules/auth/auth.service';
@@ -77,7 +78,7 @@ export class NavigationService {
         { name: T('Directory Services'), state: 'directory-services' },
         { name: T('Backup Credentials'), state: 'backup-credentials' },
         { name: T('Certificates'), state: 'certificates' },
-        { name: T('S3 Access Keys'), state: 's3-access-keys' },
+        ...(harborCommunityExcludedFeatures.s3 ? [] : [{ name: T('S3 Access Keys'), state: 's3-access-keys' }]),
         {
           name: 'KMIP',
           state: 'kmip',

@@ -9,9 +9,10 @@ import {
   catchError, map, take,
 } from 'rxjs/operators';
 import { UiSearchDirective } from 'app/directives/ui-search.directive';
+import { harborCommunityExcludedFeatures } from 'app/constants/harbor-community-features.constant';
 import { EmptyType } from 'app/enums/empty-type.enum';
 import { Role } from 'app/enums/role.enum';
-import { serviceNames } from 'app/enums/service-name.enum';
+import { ServiceName, serviceNames } from 'app/enums/service-name.enum';
 import { serviceStatusLabels } from 'app/enums/service-status.enum';
 import { ServiceRow } from 'app/interfaces/service.interface';
 import { EmptyService } from 'app/modules/empty/empty.service';
@@ -140,10 +141,20 @@ export class ServicesComponent implements OnInit {
 
     this.store$.pipe(
       waitForServices,
-      map((services) => services.map((service) => ({
-        ...service,
-        name: serviceNames.get(service.service) || service.service,
-      }))),
+      map((services) => services
+        .filter((service) => {
+          if (harborCommunityExcludedFeatures.s3 && service.service === ServiceName.S3) {
+            return false;
+          }
+          if (harborCommunityExcludedFeatures.webshare && service.service === ServiceName.WebShare) {
+            return false;
+          }
+          return true;
+        })
+        .map((service) => ({
+          ...service,
+          name: serviceNames.get(service.service) || service.service,
+        }))),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (services) => {

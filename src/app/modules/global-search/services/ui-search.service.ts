@@ -6,6 +6,7 @@ import {
   BehaviorSubject,
   Observable, combineLatest, filter, first, from, map, mergeMap, of, tap, toArray,
 } from 'rxjs';
+import { harborCommunityExcludedFeatures } from 'app/constants/harbor-community-features.constant';
 import { EntitlementFeature } from 'app/enums/entitlement-feature.enum';
 import { AuthService } from 'app/modules/auth/auth.service';
 import { GlobalSearchVisibleToken } from 'app/modules/global-search/enums/global-search-visible-token.enum';
@@ -24,7 +25,16 @@ export class UiSearchProvider implements GlobalSearchProvider {
   private license = inject(LicenseService);
   private entitlements = inject(EntitlementsService);
 
-  uiElements = UiElementsJson as UiSearchableElement[];
+  uiElements = (UiElementsJson as UiSearchableElement[]).filter((element) => {
+    const route = (element.anchorRouterLink || []).join('/');
+    if (harborCommunityExcludedFeatures.s3 && (route.startsWith('/sharing/s3') || route.startsWith('/credentials/s3-access-keys'))) {
+      return false;
+    }
+    if (harborCommunityExcludedFeatures.webshare && route.startsWith('/sharing/webshare')) {
+      return false;
+    }
+    return true;
+  });
 
   private selectedElement$ = new BehaviorSubject<UiSearchableElement | null>(null);
   selectionChanged$ = this.selectedElement$.asObservable().pipe(

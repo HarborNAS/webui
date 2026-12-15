@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { sharesEmptyConfig } from 'app/constants/empty-configs';
+import { harborCommunityExcludedFeatures } from 'app/constants/harbor-community-features.constant';
 import { UiSearchDirective } from 'app/directives/ui-search.directive';
 import { Role } from 'app/enums/role.enum';
 import { EmptyConfig } from 'app/interfaces/empty-config.interface';
@@ -57,5 +58,8 @@ export class SharesDashboardComponent {
 
   readonly pools = toSignal(this.poolStoreService.call.pipe(map((pools) => pools.length)), { initialValue: null });
 
-  protected readonly shouldShowWebshare = toSignal(this.license.shouldShowWebshare$, { initialValue: false });
+  protected readonly shouldShowS3 = !harborCommunityExcludedFeatures.s3;
+  protected readonly shouldShowWebshare = harborCommunityExcludedFeatures.webshare
+    ? signal(false)
+    : toSignal(this.license.shouldShowWebshare$, { initialValue: false });
 }

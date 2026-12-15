@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { marker as T } from '@biesbjerg/ngx-translate-extract-marker';
+import { harborExcludedFeatureGuard } from 'app/constants/harbor-community-features.constant';
 import { SharesDashboardComponent } from 'app/pages/sharing/components/shares-dashboard/shares-dashboard.component';
 import { NfsListComponent } from 'app/pages/sharing/nfs/nfs-list/nfs-list.component';
 import { NfsSessionListComponent } from 'app/pages/sharing/nfs/nfs-session-list/nfs-session-list.component';
@@ -72,6 +73,7 @@ export const sharingRoutes: Routes = [
       {
         path: 's3',
         data: { title: T('S3'), breadcrumb: T('S3') },
+        canActivate: [harborExcludedFeatureGuard('s3', ['/sharing'])],
         loadChildren: () => import('app/pages/sharing/s3/s3.routes').then((module) => module.s3Routes),
       },
       {

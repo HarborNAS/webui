@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { marker as T } from '@biesbjerg/ngx-translate-extract-marker';
+import { harborExcludedFeatureGuard } from 'app/constants/harbor-community-features.constant';
 import { BackupCredentialsComponent } from 'app/pages/credentials/backup-credentials/backup-credentials.component';
 import { CertificatesDashComponent } from 'app/pages/credentials/certificates-dash/certificates-dash.component';
 import { CredentialsComponent } from 'app/pages/credentials/credentials.component';
@@ -50,6 +51,7 @@ export const credentialsRoutes: Routes = [{
     },
     {
       path: 's3-access-keys',
+      canActivate: [harborExcludedFeatureGuard('s3', ['/credentials', 'users'])],
       loadComponent: () => import('app/pages/credentials/s3-access-keys/s3-access-key-list/s3-access-key-list.component')
         .then((module) => module.S3AccessKeyListComponent),
       data: { title: T('S3 Access Keys'), breadcrumb: T('S3 Access Keys') },

@@ -2,8 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import {
-  filter, map, merge, Observable, switchMap, tap,
+  EMPTY, filter, map, merge, Observable, switchMap, tap,
 } from 'rxjs';
+import { harborCommunityExcludedFeatures } from 'app/constants/harbor-community-features.constant';
 import { TruenasConnectStatus } from 'app/enums/truenas-connect-status.enum';
 import { WINDOW } from 'app/helpers/window.helper';
 import { TruenasConnectConfig } from 'app/interfaces/truenas-connect-config.interface';
@@ -27,7 +28,9 @@ export class TruenasConnectService {
    * observable which calls and subscribes to `tn_connect.config` and survives websocket
    * disconnects due to webui restarts.
    */
-  config$: Observable<TruenasConnectConfig> = this.wsStatus.isAuthenticated$.pipe(
+  config$: Observable<TruenasConnectConfig> = harborCommunityExcludedFeatures.truenasConnect
+    ? EMPTY
+    : this.wsStatus.isAuthenticated$.pipe(
     // only do *anything* once we're authenticated
     filter((isAuthenticated: boolean) => isAuthenticated),
     switchMap(() => {

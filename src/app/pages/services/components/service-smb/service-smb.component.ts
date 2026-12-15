@@ -9,6 +9,7 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { combineLatest, of, take } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { RequiresRolesDirective } from 'app/directives/requires-roles/requires-roles.directive';
+import { harborCommunityExcludedFeatures } from 'app/constants/harbor-community-features.constant';
 import { EntitlementFeature } from 'app/enums/entitlement-feature.enum';
 import { Role } from 'app/enums/role.enum';
 import { SmbEncryption, smbEncryptionLabels } from 'app/enums/smb-encryption.enum';
@@ -91,12 +92,14 @@ export class ServiceSmbComponent implements OnInit {
 
   private readonly hasTrueSearch = this.entitlements.entitled(EntitlementFeature.TrueSearch);
 
+  protected readonly isTrueSearchExcluded = harborCommunityExcludedFeatures.truesearch;
+
   // Entitlement alone by design (NAS-143012): unlike the WebShare toggle, Spotlight does not also
   // require TrueNAS Connect.
-  protected isSpotlightEnabled = computed(() => Boolean(this.hasTrueSearch()));
+  protected isSpotlightEnabled = computed(() => !this.isTrueSearchExcluded && Boolean(this.hasTrueSearch()));
 
   /** `=== false` so the licensing notice is not shown while entitlements are still loading. */
-  protected shouldShowSpotlightNotice = computed(() => this.hasTrueSearch() === false);
+  protected shouldShowSpotlightNotice = computed(() => !this.isTrueSearchExcluded && this.hasTrueSearch() === false);
 
   protected isStatefulFailoverEnabled = computed(() => {
     return this.isHaLicensed() && !this.hasIncompatibleShares() && !this.isSmb1Enabled();
