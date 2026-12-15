@@ -95,6 +95,7 @@ describe('ServicesComponent', () => {
 
   it('should show table rows', async () => {
     const expectedData = [...serviceNames.keys()]
+      .filter((service) => service !== ServiceName.S3 && service !== ServiceName.WebShare)
       .map((service) => {
         if (service === ServiceName.Cifs) {
           return [serviceNames.get(service), 'Stopped', '', 'View Logs  View Sessions'];

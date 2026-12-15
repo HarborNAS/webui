@@ -53,15 +53,15 @@ describe('SharesDashboardComponent', () => {
     });
   }
 
-  it('shows cards for each share type', () => {
+  it('shows cards for supported share types and hides excluded closed-source S3/WebShare cards', () => {
     setup();
 
     expect(spectator.query(SmbCardComponent)).toExist();
     expect(spectator.query(NfsCardComponent)).toExist();
     expect(spectator.query(IscsiCardComponent)).toExist();
     expect(spectator.query(NvmeOfCardComponent)).toExist();
-    expect(spectator.query(S3CardComponent)).toExist();
-    expect(spectator.query(WebShareCardComponent)).toExist();
+    expect(spectator.query(S3CardComponent)).not.toExist();
+    expect(spectator.query(WebShareCardComponent)).not.toExist();
   });
 
   it('hides WebShare card when WebShare should not be shown', () => {

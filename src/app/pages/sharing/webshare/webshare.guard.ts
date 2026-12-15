@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { harborCommunityExcludedFeatures } from 'app/constants/harbor-community-features.constant';
 import { LicenseService } from 'app/services/license.service';
@@ -9,7 +10,7 @@ import { LicenseService } from 'app/services/license.service';
 export const webShareGuard: CanActivateFn = () => {
   const router = inject(Router);
   if (harborCommunityExcludedFeatures.webshare) {
-    return router.createUrlTree(['/sharing']);
+    return of(router.createUrlTree(['/sharing']));
   }
 
   const license = inject(LicenseService);

@@ -10,14 +10,14 @@ describe('getCopyrightHtml', () => {
   });
 
   it('community edition: copyright text', () => {
-    expect(getCopyrightHtml(ProductType.CommunityEdition)).toBe(`HarborOS® Community Edition <br /> © ${buildYear}`);
+    expect(getCopyrightHtml(ProductType.CommunityEdition)).toBe(`HarborOS® <br /> © ${buildYear}`);
   });
 
   it('commercial: copyright text', () => {
-    expect(getCopyrightHtml(ProductType.Commercial)).toBe(`TrueNAS® Commercial <br /> © ${buildYear}`);
+    expect(getCopyrightHtml(ProductType.Commercial)).toBe(`HarborOS® <br /> © ${buildYear}`);
   });
 
   it('enterprise: copyright text', () => {
-    expect(getCopyrightHtml(ProductType.Enterprise)).toBe(`HarborOS® Enterprise <br /> © ${buildYear}`);
+    expect(getCopyrightHtml(ProductType.Enterprise)).toBe(`HarborOS® <br /> © ${buildYear}`);
   });
 });

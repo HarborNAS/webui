@@ -24,8 +24,11 @@ describe('webShareGuard', () => {
     return firstValueFrom(result$ as Observable<boolean | UrlTree>);
   }
 
-  it('allows activation when WebShare should be shown', async () => {
-    await expect(setup(true)).resolves.toBe(true);
+  it('redirects to the shares dashboard in HarborOS community builds even when license service returns true', async () => {
+    const result = await setup(true);
+
+    expect(result).toBeInstanceOf(UrlTree);
+    expect(result.toString()).toBe('/sharing');
   });
 
   it('redirects to the shares dashboard when WebShare should be hidden', async () => {
