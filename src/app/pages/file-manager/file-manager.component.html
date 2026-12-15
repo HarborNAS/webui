@@ -1,0 +1,336 @@
+<ix-page-header [pageTitle]="'File Manager' | translate"></ix-page-header>
+
+<div class="file-manager-container">
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="navigation-buttons">
+      <button
+        mat-icon-button
+        matTooltip="Go Back"
+        [disabled]="!canGoBack()"
+        (click)="goBack()"
+      >
+        <tn-icon name="arrow-left" library="mdi"></tn-icon>
+      </button>
+      <button
+        mat-icon-button
+        matTooltip="Go Forward"
+        [disabled]="!canGoForward()"
+        (click)="goForward()"
+      >
+        <tn-icon name="arrow-right" library="mdi"></tn-icon>
+      </button>
+    </div>
+
+    <div class="breadcrumb">
+      @for (crumb of breadcrumbs(); track crumb.path; let last = $last) {
+        @if (!last) {
+          <span class="crumb" (click)="navigateTo(crumb.path)">{{
+            crumb.name
+          }}</span>
+          <tn-icon name="chevron-right" library="mdi" class="separator"></tn-icon>
+        } @else {
+          <span class="crumb current">{{ crumb.name }}</span>
+        }
+      }
+    </div>
+
+    <div class="toolbar-actions">
+      <input #fileInput type="file" hidden multiple (change)="onFileSelected($event)" />
+      <input #folderInput type="file" hidden webkitdirectory (change)="onFolderSelected($event)" />
+      <button
+        mat-icon-button
+        [disabled]="isUploading() || !isUploadPermitted() || isCurrentPathReadOnly()"
+        [matTooltip]="'Upload' | translate"
+        [matMenuTriggerFor]="uploadMenu"
+      >
+        <tn-icon name="upload" library="mdi"></tn-icon>
+      </button>
+      <mat-menu #uploadMenu="matMenu">
+        <button mat-menu-item (click)="triggerUpload()">
+          <tn-icon name="file-upload" library="mdi"></tn-icon>
+          <span>{{ "Upload Files" | translate }}</span>
+        </button>
+        <button mat-menu-item (click)="triggerFolderUpload()">
+          <tn-icon name="folder-upload" library="mdi"></tn-icon>
+          <span>{{ "Upload Folder" | translate }}</span>
+        </button>
+      </mat-menu>
+      <button
+        mat-icon-button
+        [disabled]="!hasItemSelected() || isDownloading()"
+        [matTooltip]="'Download Selected' | translate"
+        (click)="downloadSelectedFiles()"
+      >
+        <tn-icon name="download" library="mdi"></tn-icon>
+      </button>
+      <button
+        mat-icon-button
+        [matTooltip]="
+          viewMode() === 'grid'
+            ? ('Switch to List View' | translate)
+            : ('Switch to Grid View' | translate)
+        "
+        (click)="toggleViewMode()"
+      >
+        <tn-icon library="mdi" [name]="
+            viewMode() === 'grid'
+              ? 'format-list-text'
+              : 'view-dashboard'
+          "></tn-icon>
+      </button>
+      <button
+        mat-icon-button
+        [matTooltip]="'Refresh' | translate"
+        (click)="loadDirectory(currentPath())"
+      >
+        <tn-icon name="refresh" library="mdi"></tn-icon>
+      </button>
+      <button
+        mat-icon-button
+        [matTooltip]="'More Actions' | translate"
+        [matMenuTriggerFor]="moreActionsMenu"
+      >
+        <tn-icon name="dots-horizontal" library="mdi"></tn-icon>
+      </button>
+      <mat-menu #moreActionsMenu="matMenu">
+        <button mat-menu-item [disabled]="!isUploadPermitted() || isCurrentPathReadOnly()" (click)="createFolder()">
+          <tn-icon name="folder-plus" library="mdi"></tn-icon>
+          <span>{{ "New Folder" | translate }}</span>
+        </button>
+        <button mat-menu-item [disabled]="!hasItemSelected() || isCurrentPathReadOnly()" (click)="moveSelected()">
+          <tn-icon name="folder-move" library="mdi"></tn-icon>
+          <span>{{ "Move To" | translate }}</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+
+  <!-- Upload Progress Bar -->
+  @if (isUploading()) {
+    <div class="upload-progress">
+      @if (uploadTotalFiles() > 1) {
+        <span class="upload-count">
+          {{ uploadCurrentIndex() }}/{{ uploadTotalFiles() }}
+        </span>
+      }
+      <span class="upload-filename">
+        {{ "Uploading" | translate }}: {{ uploadFileName() }}
+      </span>
+      <mat-progress-bar
+        mode="determinate"
+        [value]="uploadProgress()"
+      ></mat-progress-bar>
+      <span class="upload-percent">{{ uploadProgress() }}%</span>
+    </div>
+  }
+
+  <!-- Main Content Area -->
+  <div class="content-area">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="section-title">{{ "Favorites" | translate }}</div>
+        <mat-nav-list>
+          <a mat-list-item (click)="navigateTo('/mnt')">
+            <tn-icon name="folder" library="mdi" matListItemIcon></tn-icon>
+            <span matListItemTitle>{{ "Home" | translate }}</span>
+          </a>
+        </mat-nav-list>
+      </div>
+
+      <!-- USB Drives Section -->
+      <div class="sidebar-section usb-drives-section">
+        <div class="section-title">
+          {{ "Locations" | translate }}
+          @if (isLoadingUsbDrives()) {
+            <mat-spinner diameter="14" class="loading-spinner"></mat-spinner>
+          }
+        </div>
+        @if (mountedUsbDrives().length > 0) {
+          <mat-nav-list>
+            @for (
+              mounted of mountedUsbDrives();
+              track mounted.partition?.name || mounted.drive.id
+            ) {
+              <a
+                mat-list-item
+                class="usb-drive-item"
+                [class.active]="
+                  currentPath().startsWith(
+                    mounted.partition?.mountpoint ||
+                      mounted.drive.mountpoint ||
+                      ''
+                  )
+                "
+                (click)="
+                  navigateToUsbDrive(
+                    mounted.partition?.mountpoint || mounted.drive.mountpoint!
+                  )
+                "
+              >
+                <tn-icon name="usb-flash-drive" library="mdi" class="usb-icon" matListItemIcon></tn-icon>
+                <span matListItemTitle class="usb-drive-name">
+                  {{ getUsbDriveDisplayName(mounted.drive, mounted.partition) }}
+                </span>
+                <button
+                  mat-icon-button
+                  class="eject-button"
+                  [matTooltip]="'Safely Eject' | translate"
+                  (click)="ejectUsbDrive(mounted.drive, $event)"
+                >
+                  <tn-icon name="eject" library="mdi"></tn-icon>
+                </button>
+              </a>
+            }
+          </mat-nav-list>
+        } @else {
+          <div class="no-usb-drives">
+            <span>{{ "No USB drives connected" | translate }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Files Area -->
+    <div class="files-area" (click)="onContainerClick()">
+      @if (isCurrentPathReadOnly()) {
+        <div class="read-only-banner">
+          <tn-icon name="alert-circle-outline" library="mdi" class="banner-icon"></tn-icon>
+          <span class="banner-message">{{ "This location is read-only. File uploads and modifications are disabled." | translate }}</span>
+        </div>
+      }
+      @if (isLoading()) {
+        <div class="loading-overlay">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+      } @else {
+        @if (items().length === 0) {
+          <div class="empty-state">
+            @if (isMntEmpty()) {
+              <tn-icon name="database-off" library="mdi" class="empty-icon"></tn-icon>
+              <p class="empty-title">{{ "No Pools" | translate }}</p>
+              <p class="empty-description">{{ "Create a storage pool first to start managing your files." | translate }}</p>
+              <button mat-flat-button color="primary" (click)="goToStoragePage()">
+                <tn-icon name="plus" library="mdi"></tn-icon>
+                <span>{{ "Go to Storage" | translate }}</span>
+              </button>
+            } @else if (isPoolEmpty()) {
+              <tn-icon name="database-outline" library="mdi" class="empty-icon"></tn-icon>
+              <p class="empty-title">{{ "No Datasets" | translate }}</p>
+              <p class="empty-description">{{ "This pool has no datasets. Create a dataset to start storing your files." | translate }}</p>
+              <button mat-flat-button color="primary" (click)="goToDatasetsPage()">
+                <tn-icon name="plus" library="mdi"></tn-icon>
+                <span>{{ "Go to Datasets" | translate }}</span>
+              </button>
+            } @else {
+              <tn-icon name="folder-open" library="mdi" class="empty-icon"></tn-icon>
+              <p>{{ "This folder is empty" | translate }}</p>
+            }
+          </div>
+        } @else {
+          @if (viewMode() === "grid") {
+            <div class="file-grid">
+              @for (item of items(); track item.path) {
+                <div
+                  class="file-item"
+                  [class.selected]="isSelected(item)"
+                  (click)="onItemClick(item, $event)"
+                  (dblclick)="onItemDoubleClick(item)"
+                  (contextmenu)="onContextMenu($event, item)"
+                >
+                  <tn-icon library="mdi" [name]="getFileIcon(item)" [class]="getFileIconClass(item)"></tn-icon>
+                  <span class="file-name">{{ item.name }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="file-list">
+              <div class="list-header">
+                <span class="col-name">Name</span>
+                <span class="col-modified">Modified</span>
+                <span class="col-size">Size</span>
+                <span class="col-type">Type</span>
+              </div>
+              @for (item of items(); track item.path) {
+                <div
+                  class="list-item"
+                  [class.selected]="isSelected(item)"
+                  (click)="onItemClick(item, $event)"
+                  (dblclick)="onItemDoubleClick(item)"
+                  (contextmenu)="onContextMenu($event, item)"
+                >
+                  <span class="col-name">
+                    <tn-icon library="mdi" [name]="getFileIcon(item)" [class]="getFileIconClass(item)"></tn-icon>
+                    {{ item.name }}
+                  </span>
+                  <span class="col-modified">{{ formatDate(item.mtime) }}</span>
+                  <span class="col-size">{{
+                    isDirectory(item) ? "-" : formatSize(item.size)
+                  }}</span>
+                  <span class="col-type">{{ item.type }}</span>
+                </div>
+              }
+            </div>
+          }
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>{{ items().length }} items</span>
+    @if (selectedItems().size > 0) {
+      <span class="separator">|</span>
+      <span>{{ selectedItems().size }} selected</span>
+    }
+  </div>
+</div>
+
+<!-- Hidden Context Menu Trigger -->
+<div
+  #contextMenuTrigger="matMenuTrigger"
+  class="context-menu-trigger"
+  [style.left.px]="contextMenuPosition.x"
+  [style.top.px]="contextMenuPosition.y"
+  [matMenuTriggerFor]="contextMenu"
+></div>
+
+<!-- Context Menu -->
+<mat-menu #contextMenu="matMenu">
+  @if (contextMenuItem()) {
+    <button mat-menu-item (click)="downloadSelectedFiles()">
+      <tn-icon name="download" library="mdi"></tn-icon>
+      <span>{{ "Download" | translate }}</span>
+    </button>
+    @if (isQuickLookSupported(contextMenuItem()!)) {
+      <button mat-menu-item (click)="openQuickLook(contextMenuItem()!)">
+        <tn-icon name="eye" library="mdi"></tn-icon>
+        <span>{{ "Quick Look" | translate }}</span>
+      </button>
+    }
+    <button mat-menu-item [disabled]="isCurrentPathReadOnly()" (click)="renameItem(contextMenuItem()!)">
+      <tn-icon name="pencil" library="mdi"></tn-icon>
+      <span>{{ "Rename" | translate }}</span>
+    </button>
+    <button mat-menu-item [disabled]="isCurrentPathReadOnly()" (click)="copyItem(contextMenuItem()!)">
+      <tn-icon name="content-copy" library="mdi"></tn-icon>
+      <span>{{ "Copy" | translate }}</span>
+    </button>
+    <button mat-menu-item [disabled]="isCurrentPathReadOnly()" (click)="moveSelected()">
+      <tn-icon name="folder-move" library="mdi"></tn-icon>
+      <span>{{ "Move To" | translate }}</span>
+    </button>
+    <mat-divider></mat-divider>
+    <button
+      mat-menu-item
+      class="danger-item"
+      [disabled]="isCurrentPathReadOnly()"
+      (click)="deleteItem(contextMenuItem()!)"
+    >
+      <tn-icon name="delete" library="mdi"></tn-icon>
+      <span>{{ "Delete" | translate }}</span>
+    </button>
+  }
+</mat-menu>

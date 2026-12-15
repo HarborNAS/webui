@@ -1,0 +1,100 @@
+<h2 mat-dialog-title>{{ data.title || ('Move To' | translate) }}</h2>
+
+<mat-dialog-content>
+  <div class="folder-picker-container">
+    <!-- Locations Sidebar -->
+    <div class="locations-sidebar">
+      <div class="sidebar-title">{{ 'Locations' | translate }}</div>
+      <mat-nav-list>
+        @for (location of locations(); track location.path) {
+          <a
+            mat-list-item
+            [class.active]="currentPath().startsWith(location.path)"
+            (click)="onLocationClick(location)"
+          >
+            <tn-icon matListItemIcon [name]="location.icon"></tn-icon>
+            <span matListItemTitle>{{ location.name }}</span>
+          </a>
+        }
+      </mat-nav-list>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Navigation Bar -->
+      <div class="nav-bar">
+        <button
+          mat-icon-button
+          [disabled]="!canGoUp()"
+          [matTooltip]="'Go Up' | translate"
+          (click)="goUp()"
+        >
+          <tn-icon name="arrow-up" library="mdi"></tn-icon>
+        </button>
+
+        <div class="breadcrumb">
+          @for (crumb of breadcrumbs(); track crumb.path; let last = $last) {
+            @if (!last) {
+              <span class="crumb" (click)="navigateTo(crumb.path)">{{ crumb.name }}</span>
+              <tn-icon name="chevron-right" library="mdi" class="separator"></tn-icon>
+            } @else {
+              <span class="crumb current">{{ crumb.name }}</span>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Folder List -->
+      <div class="folder-list">
+        @if (isLoading()) {
+          <div class="loading">
+            <mat-spinner diameter="32"></mat-spinner>
+          </div>
+        } @else if (items().length === 0) {
+          <div class="empty-state">
+            <tn-icon name="folder-open" library="mdi" class="empty-icon"></tn-icon>
+            <p>{{ 'No subfolders' | translate }}</p>
+          </div>
+        } @else {
+          @for (item of items(); track item.path) {
+            <div
+              class="folder-item"
+              (click)="navigateTo(item.path)"
+              (dblclick)="onItemDoubleClick(item)"
+            >
+              <tn-icon name="folder" library="mdi" class="folder-icon"></tn-icon>
+              <span class="folder-name">{{ item.name }}</span>
+              <button
+                mat-button
+                type="button"
+                [disabled]="!canSelectPath(item.path)"
+                (click)="$event.stopPropagation(); selectFolder(item.path)"
+              >
+                {{ data.itemSelectLabel || ('Select' | translate) }}
+              </button>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Current Selection -->
+      <div class="current-selection">
+        <span class="label">{{ data.currentSelectionLabel || ('Destination:' | translate) }}</span>
+        <span class="path">{{ currentPath() }}</span>
+      </div>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">{{ 'Cancel' | translate }}</button>
+  <button 
+    mat-flat-button 
+    color="primary" 
+    [disabled]="!canSelectCurrentFolder()"
+    [matTooltip]="!canSelectCurrentFolder() ? (data.disabledSelectionTooltip || ('Select a folder inside a dataset or USB drive' | translate)) : ''"
+    (click)="selectCurrentFolder()"
+  >
+    {{ data.confirmLabel || ('Move Here' | translate) }}
+  </button>
+</mat-dialog-actions>

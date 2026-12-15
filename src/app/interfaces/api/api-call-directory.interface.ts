@@ -213,6 +213,7 @@ import { MapOption } from 'app/interfaces/option.interface';
 import {
   PeriodicSnapshotTask,
   PeriodicSnapshotTaskCreate,
+  PeriodicSnapshotTaskDeleteOptions,
   PeriodicSnapshotTaskUpdate,
 } from 'app/interfaces/periodic-snapshot-task.interface';
 import { DatasetAttachment, PoolAttachment } from 'app/interfaces/pool-attachment.interface';
@@ -284,6 +285,7 @@ import { TruenasConnectConfig, TruenasConnectUpdate } from 'app/interfaces/truen
 import { Tunable } from 'app/interfaces/tunable.interface';
 import { GlobalTwoFactorConfig, GlobalTwoFactorConfigUpdate } from 'app/interfaces/two-factor-config.interface';
 import { UpsConfig, UpsConfigUpdate } from 'app/interfaces/ups-config.interface';
+import { UsbDrive } from 'app/interfaces/usb-drive.interface';
 import {
   DeleteUserParams, SetPasswordParams, User, UserUpdate,
 } from 'app/interfaces/user.interface';
@@ -452,7 +454,7 @@ export interface ApiCallDirectory {
   'core.download': { params: CoreDownloadQuery; response: CoreDownloadResponse };
   'core.get_jobs': { params: QueryParams<Job>; response: Job[] };
   'core.job_abort': { params: [jobId: number]; response: void };
-  'core.job_download_logs': { params: [ id: number, filename: string ]; response: string };
+  'core.job_download_logs': { params: [id: number, filename: string]; response: string };
   'core.resize_shell': { params: ResizeShellRequest; response: void };
   'core.subscribe': { params: [name: ApiEventMethod]; response: void };
   'core.unsubscribe': { params: [id: string]; response: void };
@@ -533,6 +535,10 @@ export interface ApiCallDirectory {
   'filesystem.listdir': { params: ListdirQueryParams; response: FileRecord[] };
   'filesystem.stat': { params: [path: string]; response: FileSystemStat };
   'filesystem.statfs': { params: [path: string]; response: Statfs };
+  'filesystem.rename': { params: [{ src: string; dst: string }]; response: boolean };
+  'filesystem.copy': { params: [{ src: string; dst: string; options?: { recursive?: boolean; preserve_attrs?: boolean } }]; response: boolean };
+  'filesystem.delete': { params: [{ path: string; options?: { recursive?: boolean } }]; response: boolean };
+  'filesystem.mkdir': { params: [{ path: string; options?: { mode?: string; raise_chmod_error?: boolean } }]; response: FileRecord };
 
   // FTP
   'ftp.config': { params: void; response: FtpConfig };
@@ -744,7 +750,7 @@ export interface ApiCallDirectory {
   'pool.scrub.query': { params: QueryParams<ScrubTask>; response: ScrubTask[] };
   'pool.scrub.update': { params: [id: number, params: CreateScrubTask]; response: ScrubTask };
   'pool.snapshottask.create': { params: [PeriodicSnapshotTaskCreate]; response: PeriodicSnapshotTask };
-  'pool.snapshottask.delete': { params: [id: number, options?: { fixate_removal_date: boolean }]; response: boolean };
+  'pool.snapshottask.delete': { params: [id: number, options?: PeriodicSnapshotTaskDeleteOptions]; response: boolean };
   'pool.snapshottask.delete_will_change_retention_for': { params: [id: number]; response: Record<string, string[]> };
   'pool.snapshottask.query': { params: QueryParams<PeriodicSnapshotTask>; response: PeriodicSnapshotTask[] };
   'pool.snapshottask.update': { params: [id: number, update: PeriodicSnapshotTaskUpdate]; response: PeriodicSnapshotTask };
@@ -897,7 +903,7 @@ export interface ApiCallDirectory {
   'truecommand.config': { params: void; response: TrueCommandConfig };
   'truecommand.update': { params: [UpdateTrueCommand]; response: TrueCommandUpdateResponse };
 
-  // Truenas Connect
+  // TrueNAS Connect
   'tn_connect.config': { params: void; response: TruenasConnectConfig };
   'tn_connect.update': { params: [TruenasConnectUpdate]; response: TruenasConnectConfig };
   'tn_connect.generate_claim_token': { params: void; response: string };
@@ -1025,6 +1031,12 @@ export interface ApiCallDirectory {
   // WebShare
   'webshare.config': { params: void; response: WebShareConfig };
   'webshare.update': { params: [WebShareConfigUpdate]; response: WebShareConfig };
+
+  // USB Drive
+  'usb.drive.query': { params: void; response: UsbDrive[] };
+  'usb.drive.mount': { params: [{ id: string }]; response: string };
+  'usb.drive.unmount': { params: [{ id: string; force?: boolean }]; response: boolean };
+  'usb.drive.eject': { params: [{ id: string }]; response: boolean };
 
   // ZFS
   'pool.snapshot.clone': { params: [CloneZfsSnapshot]; response: boolean };
