@@ -85,14 +85,14 @@ export class UpdateComponent implements OnInit {
   protected readonly searchableElements = systemUpdateElements;
   protected readonly requiredRoles = [Role.SystemUpdateWrite];
   protected readonly manualUpdateUrl = computed(() => {
-    const sysver = this.systemVersion();
+    const sysver = this.systemVersion() || '';
     const version = extractVersion(sysver);
 
     if (sysver.includes('MASTER') || !version) {
-      return 'https://www.truenas.com/docs/scale/systemsettings/update/update/#manually-updating';
+      return 'https://harboros.ai/docs/scale/scaletutorials/systemsettings/updatescale/';
     }
 
-    return `https://www.truenas.com/docs/scale/${version}/systemsettings/update/update/#manually-updating`;
+    return `https://harboros.ai/docs/scale/${version}/scaletutorials/systemsettings/updatescale/`;
   });
 
   protected readonly isHaLicensed = toSignal(this.store$.select(selectIsHaLicensed));

@@ -4,7 +4,7 @@ import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatDialogRef, MatDialogContent, MatDialogActions } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+// import { finalize } from 'rxjs';
 import { MiB } from 'app/constants/bytes.constant';
 import { EntitlementFeature } from 'app/enums/entitlement-feature.enum';
 import { ticketAcceptedFiles } from 'app/enums/file-ticket.enum';
@@ -13,7 +13,7 @@ import { FeedbackDialog } from 'app/modules/feedback/components/feedback-dialog/
 import { FeedbackService } from 'app/modules/feedback/services/feedback.service';
 import { FormActionsComponent } from 'app/modules/forms/ix-forms/components/form-actions/form-actions.component';
 import { IxCheckboxComponent } from 'app/modules/forms/ix-forms/components/ix-checkbox/ix-checkbox.component';
-import { IxFileInputComponent } from 'app/modules/forms/ix-forms/components/ix-file-input/ix-file-input.component';
+// import { IxFileInputComponent } from 'app/modules/forms/ix-forms/components/ix-file-input/ix-file-input.component';
 import { IxStarRatingComponent } from 'app/modules/forms/ix-forms/components/ix-star-rating/ix-star-rating.component';
 import { IxTextareaComponent } from 'app/modules/forms/ix-forms/components/ix-textarea/ix-textarea.component';
 import { ImageValidatorService } from 'app/modules/forms/ix-forms/validators/image-validator/image-validator.service';
@@ -21,7 +21,7 @@ import { rangeValidator } from 'app/modules/forms/ix-forms/validators/range-vali
 import { TestDirective } from 'app/modules/test-id/test.directive';
 import { TranslatedString } from 'app/modules/translate/translate.helper';
 import { EntitlementsService } from 'app/services/entitlements.service';
-import { ErrorHandlerService } from 'app/services/errors/error-handler.service';
+// import { ErrorHandlerService } from 'app/services/errors/error-handler.service';
 
 export const maxRatingValue = 5;
 export const maxFileSizeBytes = 5 * MiB;
@@ -37,7 +37,7 @@ export const maxFileSizeBytes = 5 * MiB;
     IxStarRatingComponent,
     IxTextareaComponent,
     IxCheckboxComponent,
-    IxFileInputComponent,
+    // IxFileInputComponent,
     MatDialogActions,
     FormActionsComponent,
     MatButton,
@@ -47,7 +47,7 @@ export const maxFileSizeBytes = 5 * MiB;
 })
 export class FileReviewComponent {
   private formBuilder = inject(FormBuilder);
-  private errorHandler = inject(ErrorHandlerService);
+  // private errorHandler = inject(ErrorHandlerService);
   private imageValidator = inject(ImageValidatorService);
   private feedbackService = inject(FeedbackService);
   private entitlements = inject(EntitlementsService);
@@ -66,7 +66,7 @@ export class FileReviewComponent {
     message: ['', [Validators.maxLength(4067)]],
 
     images: [[] as File[], [], this.imageValidator.getImagesValidator(maxFileSizeBytes)],
-    attach_images: [false],
+    // attach_images: [false],
     take_screenshot: [true],
   });
 
@@ -90,12 +90,15 @@ export class FileReviewComponent {
 
   onSubmit(): void {
     this.isLoadingChange.emit(true);
+    const {
+      rating, message,
+    } = this.form.value;
 
-    this.feedbackService.createReview(this.form.value).pipe(
-      this.errorHandler.withErrorHandler(),
-      finalize(() => this.isLoadingChange.emit(false)),
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe(() => this.onSuccess());
+    const ratingSymbol = '★'.repeat(rating ?? 0) + '☆'.repeat(maxRatingValue - (rating ?? 0));
+    // eslint-disable-next-line no-restricted-globals
+    window.open(`https://github.com/HarborNAS/internal_wiki/issues/new?labels=feedback&body=Rating:%20${ratingSymbol}%0AMessage:%20${message}`, '_blank');
+
+    this.onSuccess();
   }
 
   private onSuccess(): void {

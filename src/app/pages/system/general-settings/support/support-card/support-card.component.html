@@ -6,25 +6,7 @@
     <h3>{{ 'Support' | translate }}</h3>
 
     <div class="header-actions">
-      <button
-        mat-button
-        ixTest="file-ticket"
-        [ixUiSearch]="searchableElements.elements.fileTicket"
-        (click)="feedbackDialog()"
-      >
-        {{ ticketText | translate }}
-      </button>
       <ix-save-debug-button></ix-save-debug-button>
-      <button
-        *ixRequiresRoles="requiredRoles"
-        mat-button
-        color="default"
-        ixTest="set-license"
-        [ixUiSearch]="searchableElements.elements.updateLicense"
-        (click)="updateLicense()"
-      >
-        {{ licenseButtonText | translate }}
-      </button>
     </div>
   </mat-toolbar-row>
 
@@ -102,7 +84,7 @@
             <span class="banner-subheading">{{ 'Get support and join discussions on our forums.' | translate }}</span>
           </div>
           <a
-            href="https://forums.truenas.com/"
+            href="https://github.com/HarborNAS/community/discussions/"
             target="_blank"
             rel="noopener noreferrer"
             [attr.aria-label]="'Join TrueNAS community forums (opens in new window)' | translate"
@@ -126,7 +108,7 @@
       <!-- LINKS -->
       <div class="links-row">
         <a
-          href="https://www.truenas.com/docs/hub/"
+          href="https://harboros.ai/docs/"
           target="_blank"
           rel="noopener noreferrer"
           [matTooltip]="'Read and contribute to the open-source documentation.' | translate"
@@ -134,20 +116,20 @@
         >{{ 'Documentation' | translate }}</a>
         <span class="link-separator">•</span>
         <a
-          href="https://forums.truenas.com/"
+          href="https://github.com/HarborNAS/community/discussions/"
           target="_blank"
           rel="noopener noreferrer"
           [matTooltip]="'Find answers from other users in the forums.' | translate"
           [attr.aria-label]="'TrueNAS forums (opens in new window)' | translate"
         >{{ 'Forums' | translate }}</a>
-        <span class="link-separator">•</span>
-        <a
+        <!-- <span class="link-separator">•</span> -->
+        <!-- <a
           href="https://www.ixsystems.com/support/truenas-arrays/"
           target="_blank"
           rel="noopener noreferrer"
           [matTooltip]="'Learn more about enterprise-grade support.' | translate"
           [attr.aria-label]="'TrueNAS licensing information (opens in new window)' | translate"
-        >{{ 'Licensing' | translate }}</a>
+        >{{ 'Licensing' | translate }}</a> -->
       </div>
     }
   </mat-card-content>

@@ -291,7 +291,7 @@ export class EmailFormComponent implements OnInit {
     const edition = productType ? ` ${productTypeLabels.get(productType)}` : '';
     const email = {
       subject: 'Test Message',
-      text: `This is a test message from TrueNAS${edition}.`,
+      text: `This is a test message from HarborOS${edition}.`,
     };
     const config = this.prepareConfigUpdate();
 

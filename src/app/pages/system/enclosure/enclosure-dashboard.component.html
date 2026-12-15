@@ -1,17 +1,15 @@
-<ix-page-header>
+<ix-page-header [isSub]="true">
   @if (isJbofLicensed$ | async) {
     <a
       mat-button
       ixTest="manage-expansion"
       [routerLink]="['/', 'system', 'viewenclosure', 'jbof']"
     >
-      {{ 'NVMe-oF Expansion Shelves' | translate }}
+      {{ "NVMe-oF Expansion Shelves" | translate }}
     </a>
   }
   @if (selectedEnclosure(); as enclosure) {
-    <ix-view-elements-menu
-      [enclosure]="enclosure"
-    ></ix-view-elements-menu>
+    <ix-view-elements-menu [enclosure]="enclosure"></ix-view-elements-menu>
   }
 </ix-page-header>
 
@@ -19,7 +17,13 @@
   <router-outlet></router-outlet>
 } @else {
   <ix-empty
-    [conf]="isLoading() ? loadingConf : emptyDashboardConf"
+    [conf]="isLoading() ? loadingConf : null"
     [class.loading]="isLoading()"
-  ></ix-empty>
+  >
+    <div class="flex flex-col items-center justify-center my-24">
+      <img src="assets/images/empty-row.svg" alt="empty" />
+      <h3 class="font-bold text-[20px] mt-8!">{{ 'Enclosure Unavailable' | translate }}</h3>
+      <p class="text-[14px] text-[#6f6f6f]">{{ 'We’re unable to access the enclosure at the moment. Please ensure it’s connected properly and reload the page.' | translate }}</p>
+    </div>
+  </ix-empty>
 }

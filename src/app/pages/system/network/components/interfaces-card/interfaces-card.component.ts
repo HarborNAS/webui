@@ -95,6 +95,7 @@ export class InterfacesCardComponent implements OnInit {
 
   columns = createTable<NetworkInterface>([
     textColumn({
+      title: this.translate.instant('Status'),
       propertyName: 'state',
     }),
     textColumn({
@@ -113,7 +114,7 @@ export class InterfacesCardComponent implements OnInit {
     ipAddressesColumn({
       title: this.translate.instant('IP Addresses'),
       sortBy: (row) => row.aliases.map((alias) => alias.address).join(', '),
-      cssClass: 'wider-column',
+      cssClass: 'wider-column ip-addresses-column',
     }),
     textColumn({
       title: this.translate.instant('MAC Address'),
@@ -144,7 +145,7 @@ export class InterfacesCardComponent implements OnInit {
           hidden: () => this.isHaEnabled$.pipe(map((isHaEnabled) => !isHaEnabled)),
           disabled: () => of(true),
           tooltip: this.translate.instant(helptextInterfaces.haEnabledResetMessage),
-          onClick: (): void => {},
+          onClick: (): void => { },
         },
         {
           iconName: tnIconMarker('delete', 'mdi'),

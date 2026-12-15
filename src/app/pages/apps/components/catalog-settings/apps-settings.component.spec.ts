@@ -86,7 +86,7 @@ describe('AppsSettingsComponent', () => {
         mockCall('catalog.update'),
         mockCall('catalog.trains', ['stable', 'community', 'test']),
         mockCall('catalog.config', {
-          label: 'TrueNAS',
+          label: 'HarborOS',
           preferred_trains: ['test'],
         } as CatalogConfig),
         mockCall('docker.status'),

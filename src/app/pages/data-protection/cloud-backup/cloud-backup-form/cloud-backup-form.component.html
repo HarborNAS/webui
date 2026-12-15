@@ -2,8 +2,7 @@
 <mat-card>
   <mat-card-content>
     <form class="ix-form-container" [formGroup]="form" (submit)="onSubmit()">
-      <!-- Onboarding guidance is only relevant while creating a task; on edit the account and
-           credentials already exist, so the banner would just take up permanent space. -->
+      <div class="grid lg:grid-cols-2 grid-cols-1 gap-5">
       @if (isNew) {
         <tn-banner
           type="info"
@@ -177,6 +176,7 @@
             [label]="helptext.transferSetting | translate"
           ></ix-select>
         </ix-fieldset>
+      </div>
       </div>
 
       <ix-form-actions>

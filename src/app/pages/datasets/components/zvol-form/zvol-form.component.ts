@@ -35,10 +35,7 @@ import { mapToOptions } from 'app/helpers/options.helper';
 import { helptextZvol } from 'app/helptext/storage/volumes/zvol-form';
 import { Dataset, DatasetCreate, DatasetUpdate } from 'app/interfaces/dataset.interface';
 import { Option } from 'app/interfaces/option.interface';
-import { DetailsItemComponent } from 'app/modules/details-table/details-item/details-item.component';
-import { DetailsTableComponent } from 'app/modules/details-table/details-table.component';
 import { DialogService } from 'app/modules/dialog/dialog.service';
-import { EditableComponent } from 'app/modules/forms/editable/editable.component';
 import { FormActionsComponent } from 'app/modules/forms/ix-forms/components/form-actions/form-actions.component';
 import {
   IxButtonGroupComponent,
@@ -55,7 +52,6 @@ import {
 } from 'app/modules/forms/ix-forms/validators/forbidden-values-validation/forbidden-values-validation';
 import { matchOthersFgValidator } from 'app/modules/forms/ix-forms/validators/password-validation/password-validation';
 import { exactLength } from 'app/modules/forms/ix-forms/validators/validators';
-import { FileSizePipe } from 'app/modules/pipes/file-size/file-size.pipe';
 import { ModalHeaderComponent } from 'app/modules/slide-ins/components/modal-header/modal-header.component';
 import { SlideInRef } from 'app/modules/slide-ins/slide-in-ref';
 import { TestDirective } from 'app/modules/test-id/test.directive';
@@ -69,7 +65,7 @@ import { ErrorHandlerService } from 'app/services/errors/error-handler.service';
 @Component({
   selector: 'ix-zvol-form',
   templateUrl: './zvol-form.component.html',
-  styleUrls: ['./zvol-form.component.scss'],
+  styleUrl: './zvol-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ModalHeaderComponent,
@@ -86,11 +82,7 @@ import { ErrorHandlerService } from 'app/services/errors/error-handler.service';
     MatButton,
     TestDirective,
     TranslateModule,
-    EditableComponent,
-    DetailsTableComponent,
-    DetailsItemComponent,
     IxButtonGroupComponent,
-    FileSizePipe,
   ],
 })
 export class ZvolFormComponent implements OnInit {
@@ -846,10 +838,6 @@ export class ZvolFormComponent implements OnInit {
     } else {
       this.editSubmit();
     }
-  }
-
-  protected getOptionLabel(options: Option[], value: unknown): string {
-    return options.find((option) => option.value === value)?.label ?? String(value ?? '');
   }
 
   private loadRecommendedBlocksize(): Observable<unknown> {

@@ -1,8 +1,10 @@
 <mat-card class="card">
+  <mat-card-header class='border-b pb-5!'>
+    <h3>{{ 'Storage' | translate }}</h3>
+  </mat-card-header>
+
   <mat-card-content class="card-content">
     <div class="header">
-      <h3>{{ 'Storage' | translate }}</h3>
-
       <button
         mat-icon-button
         ixTest="storage-reports"
@@ -21,7 +23,7 @@
         <mat-grid-list
           [cols]="isTwoTilesInRow ? 2 : 1"
           [gutterSize]="isThreeTilesInColumn ? '7px' : '12px'"
-          [rowHeight]="poolsInfo().length ? (isThreeTilesInColumn ? '100px' : '153px') : '300px'"
+          [rowHeight]="poolsInfo().length ? (isThreeTilesInColumn ? '120px' : '176px') : 'fit'"
         >
           @for (poolInfo of poolsInfo().slice(0, 6); track poolInfo.name) {
             <mat-grid-tile class="grid-tile">
@@ -129,6 +131,7 @@
                 *ixRequiresRoles="requiredRoles"
                 class="create-new"
                 ixTest="create-pool"
+                [class.skimpy-create-new]="isThreeTilesInColumn"
                 [routerLink]="['/storage', 'create']"
                 >
                 <tn-icon name="database" library="mdi" class="create-pool-icon"></tn-icon>

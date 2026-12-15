@@ -104,6 +104,7 @@ export class SnapshotTaskCardComponent implements OnInit {
     }),
     scheduleColumn({
       title: this.translate.instant('Frequency'),
+      cssClass: 'frequency-cell',
       getValue: (row) => row.schedule,
     }),
     relativeDateColumn({
@@ -207,6 +208,7 @@ export class SnapshotTaskCardComponent implements OnInit {
   private deleteTask(taskId: number, fixateRemovalDate: boolean): Observable<boolean> {
     return this.api.call('pool.snapshottask.delete', [taskId, { fixate_removal_date: fixateRemovalDate }]).pipe(this.loader.withLoader());
   }
+
 
   protected openForm(row?: PeriodicSnapshotTaskUi): void {
     this.slideIn.open(SnapshotTaskFormComponent, { data: row, wide: true }).pipe(

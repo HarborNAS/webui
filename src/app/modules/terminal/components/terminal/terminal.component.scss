@@ -10,10 +10,13 @@
 
 .terminal-wrapper {
   background: black;
+  border-radius: 12px;
   flex: 1 1 auto;
+  height: calc(100% - 105px);
   margin-left: 8px;
   margin-right: 8px;
   min-height: 0;
+  overflow: hidden;
   padding: 10px 0 10px 10px;
   position: relative;
 }
@@ -69,4 +72,3 @@
     }
   }
 }
-

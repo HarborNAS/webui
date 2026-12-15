@@ -1,17 +1,11 @@
-<div class="search-box" [class.hidden]="overlayRef?.hasAttached()">
-  <tn-icon name="magnify" library="mdi" class="search-icon" (click)="showOverlay()"></tn-icon>
+<button
+  mat-icon-button
+  class="flex items-center justify-center size-[50px]! bg-background rounded-full"
+>
+  <tn-icon size="lg" name="app-search" library="custom" class="!text-foreground" (click)="showOverlay()"></tn-icon>
+</button>
 
-  <input
-    #searchInput
-    matInput
-    ixTest="global-search"
-    class="search-input"
-    [placeholder]="'Search UI' | translate"
-    (click)="showOverlay()"
-    (focus)="overlayRef?.detach(); searchInput.blur(); showOverlay()"
-    (blur)="overlayRef?.detach()"
-  />
-
+<div class="hidden">
   <ix-keyboard-shortcut
     class="shortcut"
     key="/"

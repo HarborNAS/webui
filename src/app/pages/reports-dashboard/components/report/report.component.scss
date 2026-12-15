@@ -13,7 +13,7 @@ $legend-min-width: 420px;
 .mat-mdc-card-content {
   flex-wrap: wrap;
   height: 100%;
-  margin: 0;
+  margin-top: 12px;
 }
 
 .toolbar {
@@ -41,18 +41,14 @@ $legend-min-width: 420px;
 
 .card-content {
   display: flex;
+  gap: 8px;
 
   .chart-wrapper-outer {
-    /*
-     * The zero flex-basis is load bearing. With an `auto` basis this element
-     * takes its base size from its content -- the chart canvas, whose width the
-     * chart in turn measures from this element. That circular dependency made
-     * the graph width depend on whatever it had rendered last: it collapsed to
-     * the old 50% floor every time the chart was rebuilt, and grew back only
-     * when something called `resize()`.
-     */
+    border: 1px solid var(--lines);
+    border-radius: 8px;
     flex: 1 1 0;
     min-width: 0;
+    padding: 16px;
 
     @media (max-width: $breakpoint-md) {
       flex-basis: 100%;
@@ -65,8 +61,11 @@ $legend-min-width: 420px;
     display: flex;
     flex: 0 1 auto;
     flex-direction: column;
+    border: 1px solid var(--lines);
+    border-radius: 8px;
     max-width: 40%;
     min-width: $legend-min-width;
+    padding: 16px;
 
     @media (max-width: $breakpoint-md) {
       max-width: 100%;
@@ -80,7 +79,7 @@ $legend-min-width: 420px;
       display: flex;
       height: 32px;
 
-      > h4 {
+      >h4 {
         display: flex;
         gap: 8px;
       }
@@ -288,7 +287,7 @@ span.disk-detail-subtitle {
   display: table-row;
 }
 
-.disk-detail-item > div {
+.disk-detail-item>div {
   display: table-cell;
 }
 
@@ -389,8 +388,15 @@ div.line-chart-tools {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 32px;
   justify-content: flex-end;
+
+  .steps-group,
+  .zoom-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 
   .mat-icon-button {
     align-items: center;
@@ -444,7 +450,7 @@ div.line-chart-tools ul {
   background-size: contain;
 }
 
-.data-container > div {
+.data-container>div {
   margin: 8px 16px;
   text-align: left;
 }
@@ -632,7 +638,7 @@ p.value {
   align-items: flex-start;
   display: flex;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 32px;
 
   @media (max-width: $breakpoint-md) {
     padding-left: 0;

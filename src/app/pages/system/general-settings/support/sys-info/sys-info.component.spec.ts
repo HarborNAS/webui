@@ -19,7 +19,7 @@ import { SystemInfoInSupport } from 'app/pages/system/general-settings/support/s
 
 describe('SysInfoComponent', () => {
   const systemInfo = {
-    version: 'TrueNAS-SCALE-22.12-MASTER-20220318-020017',
+    version: 'HarborOS-SCALE-22.12-MASTER-20220318-020017',
     system_product: 'VirtualBox',
     model: 'AMD Ryzen 3 3200G',
     memory: '5 GiB',

@@ -1,13 +1,9 @@
+<ix-page-header [pageTitle]="'Datasets' | translate" ></ix-page-header>
+<ix-page-content>
 @if (!isLoading && dataSource.data.length === 0) {
   <ng-container [ngTemplateOutlet]="empty"></ng-container>
 } @else {
-  <div class="container">
-    <!--
-      The tree's scrollable content width. Set here, as a custom property, rather than as
-      an inline width on the header and the tree: the stylesheet only applies it above the
-      tablet breakpoint, below which the value columns collapse and a reserved width would
-      put a horizontal scrollbar under a phone-width list.
-    -->
+  <div class="container max-w-none">
     <div
       class="table-container"
       [style.--ix-tree-content-width]="treeContentWidth()"
@@ -153,3 +149,4 @@
     [requiredRoles]="requiredRoles"
   ></ix-empty>
 </ng-template>
+</ix-page-content>

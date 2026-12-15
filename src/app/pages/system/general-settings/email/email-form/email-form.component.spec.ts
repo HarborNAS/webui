@@ -226,7 +226,7 @@ describe('EmailFormComponent', () => {
         [
           {
             subject: 'Test Message',
-            text: 'This is a test message from TrueNAS Community Edition.',
+            text: 'This is a test message from HarborOS Community Edition.',
           },
           {
             fromemail: 'from@ixsystems.com',
@@ -336,7 +336,7 @@ describe('EmailFormComponent', () => {
         [
           {
             subject: 'Test Message',
-            text: 'This is a test message from TrueNAS Community Edition.',
+            text: 'This is a test message from HarborOS Community Edition.',
           },
           {
             fromemail: 'from@ixsystems.com',
@@ -422,7 +422,7 @@ describe('EmailFormComponent', () => {
         [
           {
             subject: 'Test Message',
-            text: 'This is a test message from TrueNAS Community Edition.',
+            text: 'This is a test message from HarborOS Community Edition.',
           },
           {
             fromemail: 'from@ixsystems.com',

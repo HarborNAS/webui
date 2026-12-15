@@ -1,17 +1,18 @@
-@import 'scss-imports/cssvars';
-@import 'mixins/text';
+@import "scss-imports/cssvars";
+@import "mixins/text";
 
 :host {
   background-color: var(--bg2);
   border-radius: 2px;
+  border-radius: 12px;
   display: block;
   max-width: 70vw;
   min-width: 35vw;
   position: absolute;
-  top: 41px;
+  top: 88px;
   width: max-content;
 
-  @media(max-width: $breakpoint-sm) {
+  @media (max-width: $breakpoint-sm) {
     left: 0;
     max-width: 100%;
     position: fixed;
@@ -39,7 +40,6 @@
 
 .search-results-card {
   border: 0;
-  border-radius: 2px;
   box-shadow: none;
   margin: 0;
   max-height: 60vh;
@@ -97,15 +97,19 @@
     }
 
     &.highlighted-result {
-      background-color: var(--bg1);
+      background-color: var(--hover-bg) !important;
+      box-shadow: 0 0 0 1px var(--lines) inset;
     }
 
     &:hover {
-      background-color: var(--bg1);
+      background-color: var(--hover-bg) !important;
+      box-shadow: 0 0 0 1px var(--lines) inset;
     }
 
+    &:focus,
     &:focus-visible {
-      background-color: var(--bg1);
+      background-color: var(--hover-bg) !important;
+      box-shadow: 0 0 0 1px var(--lines) inset;
       outline: none;
     }
 

@@ -27,7 +27,7 @@ describe('UserAccessCellComponent', () => {
 
   it('shows "Full Admin" when user has full admin role', async () => {
     setupTest(mockUser);
-    expect(await loader.getHarness(TnIconHarness.with({ name: 'tn-truenas-logo-mark' }))).toBeTruthy();
+    expect(await loader.getHarness(TnIconHarness.with({ name: 'harbor-logo-mark' }))).toBeTruthy();
     expect(spectator.query('span')!.textContent).toBe('Full Admin');
   });
 

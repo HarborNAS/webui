@@ -63,7 +63,7 @@ describe('GlobalSearchComponent', () => {
             selector: selectSystemInfoState,
             value: {
               systemInfo: {
-                version: 'TrueNAS-SCALE-27.0.0-MASTER-20240324-065034',
+                version: 'HarborOS-SCALE-27.0.0-MASTER-20240324-065034',
               },
             } as SystemInfoState,
           },
@@ -100,7 +100,7 @@ describe('GlobalSearchComponent', () => {
       {
         hierarchy: ['Search Documentation for «{value}»'],
         section: GlobalSearchSection.Help,
-        targetHref: 'https://www.truenas.com/docs/scale/27/search/?query=Filtered',
+        targetHref: 'https://harboros.ai/docs?version=27/?query=Filtered',
       },
     ]);
 
@@ -129,7 +129,7 @@ describe('GlobalSearchComponent', () => {
         {
           hierarchy: ['Search Documentation for «{value}»'],
           section: GlobalSearchSection.Help,
-          targetHref: 'https://www.truenas.com/docs/scale/27/search/?query=Unknown',
+          targetHref: 'https://harboros.ai/docs?version=27/?query=Unknown',
         },
       ]);
       expect(spectator.component.searchResults).toHaveLength(1);
@@ -148,7 +148,7 @@ describe('GlobalSearchComponent', () => {
   });
 
   it('handles keydown events', fakeAsync(() => {
-    jest.spyOn(focusHelper, 'moveToNextFocusableElement').mockImplementation();
+    const moveToNextFocusableElementSpy = jest.spyOn(focusHelper, 'moveToNextFocusableElement').mockImplementation();
 
     const inputElement = spectator.query<HTMLInputElement>('.search-input');
 
@@ -163,8 +163,12 @@ describe('GlobalSearchComponent', () => {
     expect(spectator.component.searchControl.value).toBe('Filtered');
     expect(spectator.component.searchResults).toHaveLength(3);
 
+    moveToNextFocusableElementSpy.mockClear();
+    spectator.dispatchKeyboardEvent(inputElement!, 'keydown', 'ArrowDown');
+    expect(moveToNextFocusableElementSpy).toHaveBeenCalledTimes(1);
+
     spectator.dispatchKeyboardEvent(inputElement!, 'keydown', 'Enter');
-    expect(focusHelper.moveToNextFocusableElement).toHaveBeenCalled();
+    expect(moveToNextFocusableElementSpy).toHaveBeenCalledTimes(2);
   }));
 
   it('should close all backdrops', () => {

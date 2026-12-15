@@ -1,4 +1,4 @@
-@import 'scss-imports/cssvars';
+@import "scss-imports/cssvars";
 
 .card {
   box-sizing: border-box;
@@ -9,6 +9,10 @@
   button {
     min-height: var(--mdc-text-button-container-height);
     white-space: normal;
+
+    &:hover {
+      background-color: transparent;
+    }
   }
 }
 
@@ -19,6 +23,7 @@
 
   .card {
     &.half {
+
       .product-logo-container,
       .overview {
         display: none;
@@ -106,11 +111,11 @@
   }
 }
 
-
 .card-content {
   display: flex;
   flex-direction: row;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   padding-bottom: 0;
   padding-right: 0;
 
@@ -142,7 +147,6 @@
   align-items: center;
   display: flex;
   flex: 1;
-  margin-right: -21px;
   min-width: 0;
 
   .copy-version-text {
@@ -222,6 +226,7 @@
   align-items: center;
   display: flex;
   justify-content: center;
+  margin-top: auto;
   padding: 16px 16px 32px;
 }
 

@@ -65,6 +65,7 @@ function isTaskEnabled(task: { enabled?: boolean }): boolean {
     BackupTaskActionsComponent,
     TranslateModule,
     NgTemplateOutlet,
+    MatCardHeader,
   ],
 })
 export class WidgetBackupComponent implements OnInit {

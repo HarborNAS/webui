@@ -31,7 +31,7 @@ describe('ProductImageComponent', () => {
       const icon = await loader.getHarness(TnIconHarness);
 
       expect(spectator.query('img')).not.toExist();
-      expect(await icon.getName()).toBe('tn-truenas-logo-mark');
+      expect(await icon.getName()).toBe('harbor-logo-mark');
       expect(spectator.query('.product-image-text')).toHaveExactText('(Unsupported Hardware)');
     });
   });

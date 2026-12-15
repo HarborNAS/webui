@@ -5,7 +5,7 @@ import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { FormBuilder, FormControl } from '@ngneat/reactive-forms';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
-import { TnBannerComponent, TnBannerActionDirective } from '@truenas/ui-components';
+import { TnBannerComponent } from '@truenas/ui-components';
 import {
   debounceTime, distinctUntilChanged, filter, map, of,
 } from 'rxjs';
@@ -38,6 +38,7 @@ import { CronPresetValue } from 'app/modules/scheduler/utils/get-default-crontab
 import { scheduleToCrontab } from 'app/modules/scheduler/utils/schedule-to-crontab.utils';
 import { ModalHeaderComponent } from 'app/modules/slide-ins/components/modal-header/modal-header.component';
 import { SlideInRef } from 'app/modules/slide-ins/slide-in-ref';
+import { hideParentSlideInsWhenStacked } from 'app/modules/slide-ins/utils/hide-parent-slide-ins-when-stacked';
 import { SnackbarService } from 'app/modules/snackbar/services/snackbar.service';
 import { TestDirective } from 'app/modules/test-id/test.directive';
 import { ApiService } from 'app/modules/websocket/api.service';
@@ -49,7 +50,6 @@ type FormValue = CloudBackupFormComponent['form']['value'];
 @Component({
   selector: 'ix-cloud-backup-form',
   templateUrl: './cloud-backup-form.component.html',
-  styleUrls: ['./cloud-backup-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ModalHeaderComponent,
@@ -71,7 +71,7 @@ type FormValue = CloudBackupFormComponent['form']['value'];
     TestDirective,
     TranslateModule,
     TnBannerComponent,
-    TnBannerActionDirective,
+    // TnBannerActionDirective,
   ],
 })
 export class CloudBackupFormComponent implements OnInit {
@@ -154,6 +154,8 @@ export class CloudBackupFormComponent implements OnInit {
   readonly documentationUrl = 'https://www.truenas.com/docs/scale/dataprotection/truecloud/truecloudtasks/';
 
   constructor() {
+    hideParentSlideInsWhenStacked();
+
     const slideInRef = this.slideInRef;
 
     this.slideInRef.requireConfirmationWhen(() => {
