@@ -19,11 +19,6 @@ import { Observable, Subscription, forkJoin, of, timer } from 'rxjs';
 import { catchError, finalize, map, retry, switchMap, tap, timeout } from 'rxjs/operators';
 import { WINDOW } from 'app/helpers/window.helper';
 import {
-  FolderPickerDialogComponent,
-  FolderPickerDialogData,
-  FolderPickerDialogResult,
-} from 'app/pages/file-manager/folder-picker-dialog/folder-picker-dialog.component';
-import {
   CameraNameDialogComponent,
   CameraNameDialogData,
   CameraNameDialogResult,

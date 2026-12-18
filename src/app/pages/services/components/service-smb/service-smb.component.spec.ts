@@ -166,14 +166,12 @@ describe('ServiceSmbComponent', () => {
       'Use Debug': true,
       'Use Syslog Only': false,
       Workgroup: 'WORKGROUP',
-      'Enable Search (Spotlight)': true,
     });
 
-    const searchCheckbox = await loader.getHarness(IxCheckboxHarness.with({ selector: '[formControlName="spotlight_search"]' }));
-    expect(await searchCheckbox.getValue()).toBe(true);
+    expect(spectator.query('[formControlName="spotlight_search"]')).not.toExist();
   });
 
-  it('should have Spotlight checkbox unchecked when search_protocols is empty', async () => {
+  it('hides and disables Spotlight search when TrueSearch is excluded', async () => {
     const smbConfigMock = {
       id: 1,
       netbiosname: 'truenas',
@@ -215,8 +213,10 @@ describe('ServiceSmbComponent', () => {
     const advancedButton = await loader.getHarness(MatButtonHarness.with({ text: 'Advanced Settings' }));
     await advancedButton.click();
 
-    const searchCheckbox = await loader.getHarness(IxCheckboxHarness.with({ selector: '[formControlName="spotlight_search"]' }));
-    expect(await searchCheckbox.getValue()).toBe(false);
+    expect(spectator.query('[formControlName="spotlight_search"]')).not.toExist();
+    expect(spectator.query('#spotlight-notice')).not.toExist();
+    expect(spectator.component.form.controls.spotlight_search.disabled).toBe(true);
+    expect(spectator.component.form.controls.spotlight_search.value).toBe(false);
   });
 
   it('sends an update payload to websocket when basic form is filled and saved', async () => {
@@ -232,8 +232,7 @@ describe('ServiceSmbComponent', () => {
 
     const advancedButton = await loader.getHarness(MatButtonHarness.with({ text: 'Advanced Settings' }));
     await advancedButton.click();
-    const searchCheckbox = await loader.getHarness(IxCheckboxHarness.with({ selector: '[formControlName="spotlight_search"]' }));
-    expect(await searchCheckbox.getValue()).toBe(true);
+    expect(spectator.query('[formControlName="spotlight_search"]')).not.toExist();
 
     const saveButton = await loader.getHarness(MatButtonHarness.with({ text: 'Save' }));
     await saveButton.click();
@@ -260,7 +259,7 @@ describe('ServiceSmbComponent', () => {
       multichannel: false,
       unixcharset: 'UTF-8',
       encryption: SmbEncryption.Negotiate,
-      search_protocols: [smbSearchSpotlight],
+      search_protocols: [],
       stateful_failover: false,
     }]);
   });
@@ -290,9 +289,7 @@ describe('ServiceSmbComponent', () => {
       'Transport Encryption Behavior': 'Default – follow upstream / TrueNAS default',
     });
 
-    const searchCheckbox = await loader.getHarness(IxCheckboxHarness.with({ selector: '[formControlName="spotlight_search"]' }));
-    await searchCheckbox.toggle();
-    expect(await searchCheckbox.getValue()).toBe(false);
+    expect(spectator.query('[formControlName="spotlight_search"]')).not.toExist();
 
     const saveButton = await loader.getHarness(MatButtonHarness.with({ text: 'Save' }));
     await saveButton.click();
@@ -328,7 +325,7 @@ describe('ServiceSmbComponent', () => {
   });
 
   describe('TRUESEARCH entitlement', () => {
-    it('disables the Spotlight checkbox and shows the licensing notice when the system is not entitled', async () => {
+    it('keeps the Spotlight control disabled and hidden without showing the licensing notice when excluded', async () => {
       store$.overrideSelector(selectEntitlements, {
         [EntitlementFeature.TrueSearch]: {
           entitled: false,
@@ -342,14 +339,16 @@ describe('ServiceSmbComponent', () => {
       await (await loader.getHarness(MatButtonHarness.with({ text: 'Advanced Settings' }))).click();
 
       expect(spectator.component.form.controls.spotlight_search.disabled).toBe(true);
-      expect(spectator.query('#spotlight-notice')).toExist();
+      expect(spectator.query('[formControlName="spotlight_search"]')).not.toExist();
+      expect(spectator.query('#spotlight-notice')).not.toExist();
     });
 
-    it('enables the Spotlight checkbox and shows no notice when the system is entitled', async () => {
+    it('keeps the Spotlight control disabled and hidden even when the system is entitled because TrueSearch is excluded', async () => {
       await spectator.fixture.whenStable();
       await (await loader.getHarness(MatButtonHarness.with({ text: 'Advanced Settings' }))).click();
 
-      expect(spectator.component.form.controls.spotlight_search.disabled).toBe(false);
+      expect(spectator.component.form.controls.spotlight_search.disabled).toBe(true);
+      expect(spectator.query('[formControlName="spotlight_search"]')).not.toExist();
       expect(spectator.query('#spotlight-notice')).not.toExist();
     });
   });

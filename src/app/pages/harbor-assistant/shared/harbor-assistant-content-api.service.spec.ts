@@ -202,13 +202,17 @@ describe('Harbor Assistant content API service', () => {
     const response = firstValueFrom(spectator.service.search({
       query: 'spring photos', include_documents: false, include_images: true, include_videos: false,
     }));
-    httpMock.expectOne('/api/harbor-beacon/knowledge/search').flush({
+    httpMock.expectOne('/api/harbor-gate/api/beacon/knowledge/search').flush({
+      kind: 'rag.answer',
+      query: 'spring photos',
+      answer: 'Matching photos',
+      status: 'degraded',
       conversation_id: 'photo-conversation',
-      reply_pack: { summary: 'Matching photos', citations: [] },
+      citations: [],
       model: { model_name: 'actual-model' },
       degraded: true,
-      blockers: ['answer unavailable'],
-      search: {
+      warnings: ['answer unavailable'],
+      search: searchResponse({
         query: 'spring photos',
         images: [{ path: '/photos/001.jpg', title: '001.jpg' }],
         documents: [],
@@ -216,7 +220,7 @@ describe('Harbor Assistant content API service', () => {
         total_matches: 1,
         reply_pack: { summary: 'retrieval summary', citations: [] },
         degraded: false,
-      },
+      }),
     });
 
     const result = await response;

@@ -778,8 +778,7 @@ describe('Harbor Assistant component', () => {
 
     component.selectSettingsSection('rules');
     spectator.detectChanges();
-    expect(spectator.query('.rules-settings-tab')).toExist();
-    expect(spectator.query('.rules-settings-card')).toExist();
+    expect(spectator.query('.rules-review-drawer')).toExist();
     expect(spectator.query('.rule-draft-form')).toExist();
   });
 
@@ -1526,7 +1525,7 @@ describe('Harbor Assistant component', () => {
     expect(component.workflowCapabilityStatusLabel('vlm')).toBe('Model mismatch');
   });
 
-  it('shows a shared runtime model only once across multiple capabilities', () => {
+  it('displays the confirmed running model on every capability sharing a runtime and tracks the shared owner', () => {
     const sharedCapability = (capabilityId: string, modelKind: string): Record<string, unknown> => ({
       capability_id: capabilityId,
       label: capabilityId,
@@ -1549,6 +1548,7 @@ describe('Harbor Assistant component', () => {
     spectator = createComponent();
     const component = spectator.component as unknown as {
       modelCapabilitiesResponse: { set: (response: unknown) => void };
+      workflowSharedModelOwner: (kind: string) => { capabilityId: string } | null;
     };
     component.modelCapabilitiesResponse.set({
       generated_at: '1',
@@ -1566,10 +1566,10 @@ describe('Harbor Assistant component', () => {
     spectator.detectChanges();
 
     const currentModelCells = spectator.queryAll('.model-current-cell');
-    expect(currentModelCells.filter((cell) => cell.textContent?.includes('Qwen3.5 4B'))).toHaveLength(1);
-    expect(currentModelCells.filter((cell) => cell.textContent?.includes('Shared model'))).toHaveLength(2);
-    expect(currentModelCells[2]).toHaveText('Uses the same running model as Question understanding');
-    expect(currentModelCells[3]).toHaveText('Uses the same running model as Question understanding');
+    expect(currentModelCells.filter((cell) => cell.textContent?.includes('Qwen3.5 4B'))).toHaveLength(3);
+    expect(component.workflowSharedModelOwner('semantic_router')).toBeNull();
+    expect(component.workflowSharedModelOwner('retrieval_answer')?.capabilityId).toBe('semantic_router');
+    expect(component.workflowSharedModelOwner('vlm')?.capabilityId).toBe('semantic_router');
   });
 
   it('does not let legacy model metadata override an explicitly empty active model', () => {
@@ -1606,7 +1606,7 @@ describe('Harbor Assistant component', () => {
       warnings: [],
     });
 
-    expect(component.workflowCurrentModelName('vlm')).toBe('Unknown');
+    expect(component.workflowCurrentModelName('vlm')).toBe('No confirmed running model');
   });
 
   it('shows installed models only after opening the vector retrieval model chooser', () => {
@@ -2091,7 +2091,7 @@ describe('Harbor Assistant component', () => {
     expect(panel).toHaveText('Select');
   });
 
-  it('deduplicates vector models and marks only runtime truth as selected', () => {
+  it('deduplicates vector models and distinguishes desired vs active runtime state', () => {
     const qwen = {
       model_id: 'Qwen/Qwen3-Embedding-0.6B',
       display_name: 'Qwen3 Embedding 0.6B',
@@ -2134,6 +2134,8 @@ describe('Harbor Assistant component', () => {
     spectator.detectChanges();
 
     const component = spectator.component as unknown as {
+      workflowCurrentModelName: (kind: string) => string;
+      workflowDesiredModelName: (kind: string) => string | null;
       workflowModelChoices: (kind: string) => {
         modelId: string;
         action: string;
@@ -2148,12 +2150,14 @@ describe('Harbor Assistant component', () => {
     ]);
     expect(choices.find((card) => card.modelId === qwen.model_id)).toMatchObject({
       action: 'set-current',
-      actionLabel: 'Restart',
+      actionLabel: 'Start selected model',
     });
     expect(choices.find((card) => card.modelId === jina.model_id)).toMatchObject({
-      action: 'current',
-      actionLabel: 'Selected',
+      action: 'set-current',
+      actionLabel: 'Select',
     });
+    expect(component.workflowCurrentModelName('embedder')).toBe('Jina Embeddings v2 zh');
+    expect(component.workflowDesiredModelName('embedder')).toBe('Qwen3 Embedding 0.6B');
   });
 
   it('treats choosing an installed model as a runtime start request', () => {
